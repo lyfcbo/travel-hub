@@ -51,6 +51,20 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    details > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] > summary .chev {
+      transform: rotate(180deg);
+    }
+    .chev {
+      transition: transform 0.2s ease;
+    }
     dialog.bottom-sheet:modal {
       margin: auto auto 0 auto;
       width: 100%;
@@ -98,7 +112,7 @@
         </a>
         <div class="min-w-0">
           <h1 class="font-editorial text-sm sm:text-base font-bold truncate">阿里山英迪格兩日慢活</h1>
-          <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜峰・JUNG・隊長・Lily</p>
+          <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜巃頭・阿里山</p>
         </div>
       </div>
 
@@ -117,7 +131,7 @@
 
   <main class="max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
 
-    <!-- 頂部固定儀表板：逐時天氣折線圖 ＋ 搶位倒數 -->
+    <!-- 頂部固定儀表板：逐時天氣（氣溫＋相對濕度）折線圖 ＋ 搶位倒數 -->
     <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -138,7 +152,7 @@
         <svg id="hourly-svg" viewBox="0 0 360 110" class="w-full h-auto" role="img" aria-label="阿里山巃頭逐時氣溫折線圖"></svg>
       </div>
 
-      <!-- Horizontal Scrollable Hourly Pills -->
+      <!-- Strictly Equal-Width & Equal-Height Hourly Cards (Temp + Humidity) -->
       <div id="hourly-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
       <!-- Dynamic Onion Clothing & Special Reminders -->
@@ -188,7 +202,7 @@
     </div>
   </nav>
 
-  <!-- Bottom Sheet Drawer (Used by Timeline Cards & 4 Bottom Dock Tools) -->
+  <!-- Bottom Sheet Drawer -->
   <dialog id="sheet-dialog" class="bottom-sheet" aria-labelledby="sheet-title">
     <div class="bg-[#F7F5F0] rounded-t-3xl shadow-2xl border-t border-stone-300 flex flex-col max-h-[88dvh]">
       <div id="sheet-header" class="px-4 pt-2.5 pb-3 bg-white rounded-t-3xl border-b border-stone-200 shrink-0">
@@ -236,10 +250,10 @@
     }
 
     const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
-    const DB_CACHE_KEY = 'alishan_indigo_db_v1';
-    const CHECKLIST_STATE_KEY = 'alishan_indigo_check_state_v1';
+    const DB_CACHE_KEY = 'alishan_indigo_db_v2';
+    const CHECKLIST_STATE_KEY = 'alishan_indigo_check_state_v2';
     const VAULT_STORAGE_KEY = 'alishan_indigo_vault_v1';
-    const WEATHER_CACHE_KEY = 'alishan_indigo_weather_v1';
+    const WEATHER_CACHE_KEY = 'alishan_indigo_weather_v2';
 
     const FALLBACK_DB = {
   "Trips_Index": [
@@ -249,7 +263,6 @@
       "county_tag": "嘉義・阿里山",
       "title": "阿里山英迪格兩日慢活體驗",
       "subtitle": "茶香蠟燭・大自然畫廊・龍銀山導覽・手洗愛玉・Hana廚房",
-      "members": "峰、JUNG、隊長、Lily",
       "theme_style": "inalishan",
       "target_url": "./alishan-indigo-202701/",
       "status": "籌備中"
@@ -260,7 +273,6 @@
       "county_tag": "嘉義・阿里山",
       "title": "眠月線一日單攻離線手冊",
       "subtitle": "單程 9.2K・24座高空鐵橋・石猴車站折返",
-      "members": "峰、JUNG、隊長、書、臻、羽",
       "theme_style": "mianyue-classic",
       "target_url": "https://lyfcbo.github.io/mianyue-20261204/",
       "status": "已上線"
@@ -272,7 +284,6 @@
       "time_slot": "08:00 - 09:00",
       "category": "交通出發",
       "title": "台南仁德交流道出發",
-      "participants": "全員（峰、JUNG、隊長、Lily）",
       "distance_from_indigo": "車程約 1 小時 45 分",
       "reservation_rule": "免預約",
       "description": "走國道3號下中埔交流道接台18線阿里山公路上山。",
@@ -285,7 +296,6 @@
       "time_slot": "09:00 - 11:15",
       "category": "上山沿線備案",
       "title": "番路鄉農會・飲冰柿茶集",
-      "participants": "全員自由選擇",
       "distance_from_indigo": "台18線 32K（距酒店約 35 分）",
       "reservation_rule": "免預約（08:00-16:30）",
       "description": "上山必經！推薦吃「阿里山青心烏龍茶柿果子冰淇淋」、茶香雪酪，買茶香拌麵伴手禮。",
@@ -298,7 +308,6 @@
       "time_slot": "09:00 - 11:15",
       "category": "上山沿線備案",
       "title": "二延平步道（隙頂茶園雲海）",
-      "participants": "全員自由選擇",
       "distance_from_indigo": "台18線 52.8K（距酒店約 10 分）",
       "reservation_rule": "免預約（全天開放）",
       "description": "趁早上雲霧未起視野最清澈拍高山茶園與嘉南平原大景（停留約 1 小時 15 分）。",
@@ -310,21 +319,19 @@
       "day": "Day 1 (1/19 週二)",
       "time_slot": "09:00 - 11:15",
       "category": "慶生順路採買",
-      "title": "Bless 淺山房 / 中埔聖保羅・85度C",
-      "participants": "慶生採買",
-      "distance_from_indigo": "台18線觸口／中埔沿線",
-      "reservation_rule": "淺山房建議先電聯 0905-192-809",
-      "description": "上山順路買壽星生日蛋糕（淺山房巴斯克乳酪，或中埔/嘉義市區聖保羅、85度C買整模蛋糕＋保冷袋）。",
-      "official_url": "https://www.saintpaul.com.tw/",
-      "review_url": "https://www.bella.tw/articles/travel&foodies/50729/coffee-chiayi-historical-sites",
-      "map_query": "Bless 淺山房"
+      "title": "慶生順路買蛋糕（推薦四間山區質感甜點店）＋保冷袋",
+      "distance_from_indigo": "台18線沿線（隙頂/樂野/石棹，距酒店 5–15 分）",
+      "reservation_rule": "各店多於 11:00–12:00 開門；整模蛋糕建議提前 3 天預訂；自備保冷袋保鮮",
+      "description": "上山順路買蛋糕（自備保冷袋保鮮，供晚間慶生）：\n1. 鵝子有點懶 café：石棹（禾自然民宿內）｜4.9★｜12:00–20:30（電 05-2561657，不定期公休）｜限量原味/可可巴斯克、水果蛋糕捲（整模韓式水果鮮奶油蛋糕需提前3天私訊IG預訂）｜官網: https://site.traiwan.com/hzr052561657/index.html ｜賣場: https://myship.7-11.com.tw/seller/profile?id=GM2211191866240\n2. ZENGIN 然井茗露 × 阿里山霧很濃：樂野村123-18號｜4.4★｜11:00–19:00（週三公休，電 05-2562257）｜法式甜點、蜜香紅茶聖多諾黑、鐵觀音的心事｜粉專: https://www.facebook.com/ZENGINCAFETEA ｜食記: https://margaret.tw/alishan-zengin/\n3. 旭日茶坊：石棹5-11號｜4.9★｜五至日營業（1/19週二、1/20週三平日可能未營業，電 0975-859-386 先確認）｜現烤烏龍茶卡士達雞蛋糕、紅茶巴斯克｜點餐: https://shop.ichefpos.com/store/U3HVn6sZ/ordering ｜食記: https://woman.udn.com/woman/story/123162/9689597\n4. Jinglong Cafe' 璟隆咖啡莊園：隙頂8-2號｜4.2★｜11:30–20:30（週三四公休，週二有營業！電 05-2586140）｜烏龍巴斯克乳酪蛋糕、肉桂捲｜介紹: https://www.ali-nsa.net/zh-tw/consume/detail/68 ｜故事: https://www.reshockcoffee.com/pages/jinglong-coffee-estate",
+      "official_url": "https://site.traiwan.com/hzr052561657/index.html",
+      "review_url": "https://margaret.tw/alishan-zengin/",
+      "map_query": "鵝子有點懶café"
     },
     {
       "day": "Day 1 (1/19 週二)",
       "time_slot": "11:30 - 12:15",
       "category": "酒店核心活動",
       "title": "茶香蠟燭 DIY（1F Hufu 氛饗亭）",
-      "participants": "峰、JUNG、隊長、Lily（4位）",
       "distance_from_indigo": "酒店內（11:15 先寄放行李）",
       "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名",
       "description": "住客免費！將阿里山高山茶香融入大豆蠟燭，成品可直接帶回家紀念。",
@@ -337,7 +344,6 @@
       "time_slot": "12:15 - 15:45",
       "category": "午後空檔備案",
       "title": "FKUO 山芙蓉茶業＆無菜單料理",
-      "participants": "推薦全員午餐",
       "distance_from_indigo": "樂野村（距酒店約 10–12 分）",
       "reservation_rule": "需提前電話/粉專預約（週二有開）",
       "description": "鄒族無菜單私房料理（每人約 $400，含刺蔥三杯雞、小米壽司）＋飯後現泡高山烏龍茶席。",
@@ -350,10 +356,9 @@
       "time_slot": "12:15 - 15:45",
       "category": "午後空檔備案",
       "title": "阿將的家 23 咖啡館",
-      "participants": "午後咖啡甜點",
       "distance_from_indigo": "樂野村（距酒店約 12–15 分）",
       "reservation_rule": "不接受預約，13:00 下午場現場抽號碼牌",
-      "description": "宮崎駿風鄒族石頭屋秘境與親人貓咪，低消一杯飲品，必點手工原住民米鬆餅與手沖咖啡（營業至 16:00）。",
+      "description": "宮崎駿風鄒族石頭屋秘境與親人貓咪，低消一杯飲品，必點手工原住民米鬆餅與手沖咖啡（營業至 16:00）。【午後甜點與取蛋糕順遊提示】：若現場候位過長，此時段正值蛋糕店營業時間（11:00–12:00 起營業），可順遊隙頂「璟隆咖啡」（烏龍巴斯克）、石棹「鵝子有點懶 café」（水果鮮奶油蛋糕/巴斯克）、樂野「ZENGIN 然井茗露」（法式聖多諾黑）或「旭日茶坊」（烏龍卡士達雞蛋糕）外帶蛋糕與享受午後茶時光。",
       "official_url": "https://tbocc.cyhg.gov.tw/Sight_Content.aspx?n=100314&s=1166881",
       "review_url": "https://bunnyann.tw/bunnyann495-0505/",
       "map_query": "阿將的家23咖啡館"
@@ -363,7 +368,6 @@
       "time_slot": "12:15 - 15:45",
       "category": "午後空檔備案",
       "title": "迷糊步道（米洋溪竹林步道）",
-      "participants": "飯後散步備案",
       "distance_from_indigo": "台18線 66.5K / 樂野端（距酒店約 15 分）",
       "reservation_rule": "免預約（全天開放）",
       "description": "沿米洋溪畔修築的平緩孟宗竹林步道與樂米吊橋，走精華段約 40–50 分鐘折返即可。",
@@ -374,9 +378,56 @@
     {
       "day": "Day 1 (1/19 週二)",
       "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "鵝子有點懶 café",
+      "distance_from_indigo": "嘉義縣竹崎鄉中和村石棹（禾自然民宿內，距酒店約 12–15 分）",
+      "reservation_rule": "12:00–20:30 營業，不定期公休（電 05-2561657；整模蛋糕需提前 3 天私訊 IG 預訂）",
+      "description": "4.9★(130)｜$200-400。石棹質感秘境咖啡，主打限量原味/可可巴斯克乳酪蛋糕與水果蛋糕捲，可提前 3 天預訂整模韓式水果鮮奶油蛋糕（上山/午後順路取貨＋保冷袋）。",
+      "official_url": "https://site.traiwan.com/hzr052561657/index.html",
+      "review_url": "https://myship.7-11.com.tw/seller/profile?id=GM2211191866240",
+      "map_query": "鵝子有點懶 café"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "ZENGIN 然井茗露 × 阿里山霧很濃",
+      "distance_from_indigo": "嘉義縣阿里山鄉樂野村4鄰123之18號（距酒店約 10–12 分）",
+      "reservation_rule": "11:00–19:00 營業，週三公休（1/19 週二有營業！電話 05-2562257）",
+      "description": "4.4★(774)｜$200-400。專賣精緻法式甜點與原片高山茶，招牌「蜜香紅茶聖多諾黑」、「鐵觀音的心事」，造型與層次極佳，適合外帶回飯店搭配美景享用（自備保冷袋）。",
+      "official_url": "https://www.facebook.com/ZENGINCAFETEA",
+      "review_url": "https://margaret.tw/alishan-zengin/",
+      "map_query": "ZENGIN 然井茗露 × 阿里山霧很濃"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "旭日茶坊",
+      "distance_from_indigo": "嘉義縣竹崎鄉中和村石棹5之11號（距酒店約 12–15 分）",
+      "reservation_rule": "主要於週五至週日白天營業（⚠️ 1/19 為週二，出發前先電聯 0975-859-386 確認是否營業）",
+      "description": "4.9★(151)｜$1-200。老茶行轉型山景茶咖啡廳，提供現烤烏龍茶/桂花卡士達雞蛋糕與阿里山紅茶巴斯克，半戶外座位可賞茶園山景（自備保冷袋）。",
+      "official_url": "https://shop.ichefpos.com/store/U3HVn6sZ/ordering",
+      "review_url": "https://woman.udn.com/woman/story/123162/9689597",
+      "map_query": "旭日茶坊"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "Jinglong Cafe' 璟隆咖啡莊園",
+      "distance_from_indigo": "嘉義縣番路鄉公田村隙頂8-2號（距酒店約 7–8 分）",
+      "reservation_rule": "11:30–20:30 營業，週三、週四公休（1/19 週二有營業！電話 05-2586140）",
+      "description": "4.2★(496)｜$200-800。順路經過隙頂必訪，烏龍巴斯克乳酪蛋糕與肉桂捲評價極佳，二樓座位區可遠眺茶園山景，青年茶農返鄉自烘精品咖啡（自備保冷袋）。",
+      "official_url": "https://www.ali-nsa.net/zh-tw/consume/detail/68",
+      "review_url": "https://www.reshockcoffee.com/pages/jinglong-coffee-estate",
+      "map_query": "Jinglong Cafe 璟隆咖啡"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
       "category": "酒店限定分流",
       "title": "14:00 櫻花擴香石 DIY / 頂樓無邊際溫水泳池",
-      "participants": "自由選配",
       "distance_from_indigo": "酒店內",
       "reservation_rule": "擴香石需前 30 天預約；泳池住客免費",
       "description": "15:00 可正式進房拿房卡；頂樓無邊際溫水泳池冬天有加熱，可泡溫水賞雲海（需帶泳衣帽）。",
@@ -389,7 +440,6 @@
       "time_slot": "16:00 - 17:00",
       "category": "酒店核心活動",
       "title": "大自然畫廊（頂樓觀星平台）",
-      "participants": "峰、隊長、Lily（3位，建議全員）",
       "distance_from_indigo": "酒店頂樓觀星平台",
       "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名（遇雨取消）",
       "description": "住客免費！在頂樓觀星平台面對阿里山雲海夕陽進行水彩/色鉛筆創作。",
@@ -402,7 +452,6 @@
       "time_slot": "17:30 - 19:00",
       "category": "免夜駕晚餐選項",
       "title": "巃頭・山之美風味館（台18線大馬路旁）",
-      "participants": "免開暗路首選",
       "distance_from_indigo": "台18線 51.5K（距酒店約 3–5 分）",
       "reservation_rule": "建議先電聯 05-258-6730 確認週二營業至幾點",
       "description": "離酒店最近的在地山產合菜，必點苦茶油雞、炭烤山豬肉、竹筒飯、轎篙筍（建議 17:30 用餐、18:50 前回酒店）。",
@@ -415,7 +464,6 @@
       "time_slot": "17:30 - 19:00",
       "category": "免夜駕晚餐選項",
       "title": "酒店 1F ton'u kitchen 粟餐廳 / 隙頂茶餐 / 石棹商圈",
-      "participants": "晚餐替代方案",
       "distance_from_indigo": "酒店內 或 台18線沿線 7–10 分",
       "reservation_rule": "粟餐廳建議訂位；石棹有7-11可買隔日早餐",
       "description": "粟餐廳主打相思木直火烤肉＋半自助吧（零車程）；或往石棹商圈吃高山火鍋並順便買隔天早上麵包。",
@@ -428,10 +476,9 @@
       "time_slot": "19:00 & 20:30",
       "category": "酒店夜間體驗",
       "title": "鄒族原民舞蹈＆頂樓觀星＋慶生切蛋糕",
-      "participants": "全員自由參加",
       "distance_from_indigo": "19:00 粟餐廳 / 20:30 頂樓觀星平台",
       "reservation_rule": "免預約（遇雨地點另行公告）",
-      "description": "欣賞鄒族傳統舞蹈演出，20:30 上頂樓無光害平台觀星，回房享用膠囊咖啡與生日蛋糕慶生。",
+      "description": "欣賞鄒族傳統舞蹈演出，20:30 上頂樓無光害平台觀星。",
       "official_url": "https://inalishan.com.tw/",
       "review_url": "",
       "map_query": "阿里山英迪格酒店"
@@ -441,7 +488,6 @@
       "time_slot": "06:00 - 07:10",
       "category": "酒店清晨活動",
       "title": "晨曦池畔時光（頂樓無邊際泳池畔）",
-      "participants": "峰、Lily（自由參加）",
       "distance_from_indigo": "酒店頂樓池畔",
       "reservation_rule": "建議前 30 天線上預約，並電話確認現場茶點提供情形",
       "description": "迎著 5°C–8°C 清晨山嵐賞日出雲海；建議先在房間用 Nespresso 膠囊咖啡機配前一天買的麵包墊胃。",
@@ -454,7 +500,6 @@
       "time_slot": "09:00 - 10:30",
       "category": "酒店核心活動",
       "title": "龍銀山步道導覽（週三黃老師專業導覽專場）",
-      "participants": "全員（大廳集合）",
       "distance_from_indigo": "酒店後方竹林茶園",
       "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名（遇雨取消）",
       "description": "週三限定黃老師專業帶隊！深入酒店後方孟宗竹林與高山茶園，認識中海拔生態與製茶文化（勿穿拖鞋）。",
@@ -467,7 +512,6 @@
       "time_slot": "11:00 - 11:30",
       "category": "退房整理",
       "title": "辦理退房・行李上車",
-      "participants": "全員",
       "distance_from_indigo": "酒店大廳",
       "reservation_rule": "11:00 前退房",
       "description": "退房寄放行李，準備參加退房後最後一場手作。",
@@ -480,7 +524,6 @@
       "time_slot": "11:30 - 12:15",
       "category": "酒店核心活動",
       "title": "手洗愛玉 DIY（1F Hufu 氛饗亭）",
-      "participants": "峰、Lily（2位，二人一份材料）",
       "distance_from_indigo": "酒店 1F 氛饗亭",
       "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名",
       "description": "住客免費！親手搓洗阿里山野生愛玉子，現場搭配黑糖蜜與檸檬汁直接品嚐。",
@@ -493,7 +536,6 @@
       "time_slot": "12:20 - 15:30",
       "category": "午餐與部落漫遊",
       "title": "Hana 廚房（來吉部落）＋山豬市集／行來吊橋",
-      "participants": "全員午餐（週三有開）",
       "distance_from_indigo": "來吉部落（距酒店約 35–40 分）",
       "reservation_rule": "建議私訊 FB 粉專或電聯 0975-117-154 預約 13:00 時段",
       "description": "南非女孩與鄒族丈夫經營！必點 BBQ 烤肉分享盤、石板披薩、限量手工雜糧麵包（建議外帶麵包）。",
@@ -506,7 +548,6 @@
       "time_slot": "15:30 - 18:00",
       "category": "下山賦歸路線",
       "title": "來吉 → 149甲線 → 梅山交流道回台南仁德",
-      "participants": "全員賦歸",
       "distance_from_indigo": "車程約 2 小時 15 分",
       "reservation_rule": "免預約",
       "description": "從來吉走 149甲線經瑞里/太和下國3梅山交流道，不走回頭路，約 18:00 返抵台南仁德交流道。",
@@ -584,68 +625,169 @@
     {
       "category": "關鍵預約倒數",
       "item_name": "線上搶訂英迪格手作＆導覽（TableCheck）",
-      "due_or_note": "2026/12/20（前 30 天）準時開放，每堂限 12 名（蠟燭4位、畫廊3-4位、龍銀山4位、愛玉2位）",
-      "owner": "峰（主約人）",
+      "due_or_note": "2026/12/20（前 30 天）準時開放，每堂限 12 名（茶香蠟燭、大自然畫廊、週三龍銀山導覽、手洗愛玉）",
+      "owner": "主約人",
       "status": "待搶位"
     },
     {
       "category": "關鍵預約倒數",
       "item_name": "電話／粉專預約「FKUO 山芙蓉」1/19 午餐",
-      "due_or_note": "建議提前 2–3 週預約（確認週二 12:30 無菜單料理 4 位）",
-      "owner": "峰",
+      "due_or_note": "建議提前 2–3 週預約（確認週二 12:30 無菜單料理）",
+      "owner": "主約人",
       "status": "待預約"
     },
     {
       "category": "關鍵預約倒數",
       "item_name": "私訊粉專預約「Hana 廚房」1/20 午餐",
-      "due_or_note": "建議 2027/01 初私訊預約 1/20（週三）13:00 4 位（週三有營業）",
-      "owner": "峰",
+      "due_or_note": "建議 2027/01 初私訊預約 1/20（週三）13:00 用餐（週三有營業）",
+      "owner": "主約人",
       "status": "待預約"
+    },
+    {
+      "category": "關鍵預約倒數",
+      "item_name": "預訂慶生蛋糕（鵝子有點懶 / 然井茗露 / 璟隆咖啡）",
+      "due_or_note": "鵝子有點懶整模蛋糕需提前 3 天私訊 IG 預訂；確認週二 12:00 後順路取貨",
+      "owner": "全員",
+      "status": "待確認"
     },
     {
       "category": "關鍵預約倒數",
       "item_name": "確認 1/19 晚餐（山之美風味館或酒店粟餐廳）",
       "due_or_note": "週二山區餐廳打烊早，山之美需先致電確認營業至 19:00",
-      "owner": "全員討論",
+      "owner": "全員",
       "status": "待確認"
     },
     {
-      "category": "冬季山區行李",
-      "item_name": "泳衣、泳帽（酒店頂樓無邊際溫水泳池必備）",
-      "due_or_note": "1 月冬季泳池仍有溫水加熱，沒帶泳帽無法下水",
+      "category": "證件與隨身重要物",
+      "item_name": "身分證、健保卡、駕照、提款卡與少量現金",
+      "due_or_note": "山區部落小店與農會攤位部分僅收現金，開車族必帶駕照",
       "owner": "全員",
       "status": "未完成"
     },
     {
-      "category": "冬季山區行李",
-      "item_name": "5°C–15°C 洋蔥式保暖衣物（厚羽絨外套＋發熱衣＋毛帽）",
-      "due_or_note": "清晨 06:00 觀星台與夜間氣溫低，務必防風保暖",
+      "category": "證件與隨身重要物",
+      "item_name": "訂房確認信與 TableCheck 活動預約截圖",
+      "due_or_note": "建議提前存入手機相簿離線備查",
       "owner": "全員",
       "status": "未完成"
     },
     {
-      "category": "冬季山區行李",
-      "item_name": "好走防滑運動鞋（走二延平、龍銀山、迷糊步道用）",
-      "due_or_note": "酒店規定參加龍銀山步道導覽「嚴禁穿拖鞋」",
+      "category": "冬季洋蔥式穿搭",
+      "item_name": "排汗發熱衣（內層）＋ 刷毛/毛衣（中層）＋ 防風羽絨外套（外層）",
+      "due_or_note": "1 月阿里山清晨與夜間氣溫僅 5°C–8°C，中午出太陽可達 15°C，務必洋蔥式穿脫",
       "owner": "全員",
       "status": "未完成"
     },
     {
-      "category": "冬季山區行李",
-      "item_name": "慶生小物（生日蠟燭、打火機、保冷袋）",
-      "due_or_note": "1/19 早上順路買生日蛋糕上山保存用",
-      "owner": "慶生組",
+      "category": "冬季洋蔥式穿搭",
+      "item_name": "保暖毛帽、圍巾／脖圍、防風手套、厚羊毛襪",
+      "due_or_note": "清晨 06:00 頂樓觀星平台風大寒冷，頭部與耳部保暖極重要",
+      "owner": "全員",
       "status": "未完成"
     },
     {
-      "category": "冬季山區行李",
-      "item_name": "個人藥品、暈車藥、保溫瓶、行動電源",
-      "due_or_note": "台18線與 149甲線山路彎道多，易暈車者備藥",
+      "category": "泳池與睡眠衣物",
+      "item_name": "泳衣、泳帽、換洗衣物、睡衣、個人貼身衣物",
+      "due_or_note": "英迪格頂樓無邊際溫水泳池冬天有加熱，飯店規定「未戴泳帽無法下水」",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "鞋履與健行配件",
+      "item_name": "好走防滑運動鞋／健行鞋、小型隨身後背包、折疊雨傘/輕便雨衣",
+      "due_or_note": "參加龍銀山步道導覽飯店嚴禁穿拖鞋；二延平與迷糊步道階梯多且午後易起霧",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "慶生與保冷用品",
+      "item_name": "保冷袋、保冷劑、生日蠟燭、打火機、簡易餐盤叉子",
+      "due_or_note": "1/19 沿途買蛋糕上山保鮮與晚上飯店慶生用（房內有小冰箱可冷藏）",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "3C與攝影裝備",
+      "item_name": "手機、行動電源、充電線、相機、備用電池、車用充電器",
+      "due_or_note": "低溫環境手機與相機掉電速度極快，行動電源務必充飽帶上山",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "個人醫藥與保養",
+      "item_name": "暈車藥、腸胃藥、止痛藥、OK繃、高保濕乳液、護唇膏、防曬乳",
+      "due_or_note": "台18線與149甲線山路彎道多，出發前 30 分鐘服暈車藥；高山乾燥紫外線強",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "環保與車上備品",
+      "item_name": "保溫瓶（裝熱水）、墨鏡、衛生紙/濕紙巾、車用垃圾袋",
+      "due_or_note": "早晨看日出與走步道隨時補充溫熱水；山區陽光刺眼開車備墨鏡",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "環保與車上備品",
+      "item_name": "個人盥洗衛生用品（牙刷、牙膏、梳子、洗面乳）",
+      "due_or_note": "酒店響應環保不主動提供一次性備品，請務必自行攜帶",
       "owner": "全員",
       "status": "未完成"
     }
   ]
 };
+
+    // 4 間山區質感甜點店詳細資料
+    const DESSERT_SHOPS = [
+      {
+        name: '鵝子有點懶 café',
+        rating: '4.9★｜$200-400',
+        address: '嘉義縣竹崎鄉中和村石棹',
+        hours: '12:00–20:30 營業（不定期公休）',
+        desc: '石棹秘境咖啡廳，主打限量原味／可可巴斯克乳酪蛋糕與水果蛋糕捲，整模韓式水果鮮奶油蛋糕需提前 3 天私訊 IG 預訂。',
+        btn1Label: '店家介紹',
+        btn1Url: 'https://site.traiwan.com/hzr052561657/index.html',
+        btn2Label: '甜點商品頁',
+        btn2Url: 'https://myship.7-11.com.tw/seller/profile?id=GM2211191866240',
+        mapQuery: '鵝子有點懶 café'
+      },
+      {
+        name: 'ZENGIN 然井茗露 × 阿里山霧很濃',
+        rating: '4.4★｜$200-400',
+        address: '嘉義縣阿里山鄉樂野村4鄰123之18號',
+        hours: '11:00–19:00 營業（週三公休）',
+        desc: '專賣精緻法式甜點與原片高山茶，招牌「蜜香紅茶聖多諾黑」、「鐵觀音的心事」，適合買回飯店搭配美景享用。',
+        btn1Label: '官方粉專',
+        btn1Url: 'https://www.facebook.com/ZENGINCAFETEA',
+        btn2Label: '開箱食記',
+        btn2Url: 'https://margaret.tw/alishan-zengin/',
+        mapQuery: 'ZENGIN 然井茗露 × 阿里山霧很濃'
+      },
+      {
+        name: '旭日茶坊',
+        rating: '4.9★｜$1-200',
+        address: '嘉義縣竹崎鄉中和村石棹5之11號',
+        hours: '主要於週五至週日白天營業',
+        desc: '提供現烤烏龍茶／桂花卡士達雞蛋糕與 2026 冬季限定阿里山紅茶巴斯克（平日前往前請先確認營業狀態）。',
+        btn1Label: '線上菜單',
+        btn1Url: 'https://shop.ichefpos.com/store/U3HVn6sZ/ordering',
+        btn2Label: '2026 開箱食記',
+        btn2Url: 'https://woman.udn.com/woman/story/123162/9689597',
+        mapQuery: '旭日茶坊 石棹'
+      },
+      {
+        name: "Jinglong Cafe' 璟隆咖啡莊園",
+        rating: '4.2★｜$200-800',
+        address: '嘉義縣番路鄉公田村隙頂8-2號',
+        hours: '11:30–20:30 營業（週三、四公休，週二有營業）',
+        desc: '順路經過隙頂首選，烏龍巴斯克乳酪蛋糕與肉桂捲評價很好，二樓座位區可眺望茶園山景。',
+        btn1Label: '官方介紹',
+        btn1Url: 'https://www.ali-nsa.net/zh-tw/consume/detail/68',
+        btn2Label: '莊園開箱',
+        btn2Url: 'https://www.reshockcoffee.com/pages/jinglong-coffee-estate',
+        mapQuery: '璟隆咖啡莊園 隙頂'
+      }
+    ];
 
     let db = loadCachedDb();
     let currentDay = 'Day 1';
@@ -693,7 +835,6 @@
         '【2027/01/19–01/20 阿里山英迪格兩日慢活體驗】',
         '',
         '📱 離線互動手冊：https://lyfcbo.github.io/travel-hub/alishan-indigo-202701/',
-        '👥 成員：峰、JUNG、隊長、Lily',
         '',
         '⏰ 關鍵提醒：',
         '• 12/20 線上搶訂英迪格手作＆導覽（TableCheck）',
@@ -768,19 +909,27 @@
       }
     }
 
-    // ==================== Hourly Weather SVG Chart ====================
+    // ==================== Hourly Weather SVG Chart + Uniform Cards ====================
     const BASELINE_HOURLY = [
-      { hour: '06:00', temp: 7, rain: 10 },
-      { hour: '09:00', temp: 11, rain: 10 },
-      { hour: '12:00', temp: 15, rain: 15 },
-      { hour: '16:00', temp: 12, rain: 25 },
-      { hour: '20:00', temp: 8, rain: 15 }
+      { hour: '06:00', temp: 7, humidity: 85, icon: '🌫️' },
+      { hour: '09:00', temp: 11, humidity: 75, icon: '⛅' },
+      { hour: '12:00', temp: 15, humidity: 65, icon: '☀️' },
+      { hour: '16:00', temp: 12, humidity: 80, icon: '🌫️' },
+      { hour: '20:00', temp: 8, humidity: 88, icon: '🌙' }
     ];
+
+    function pickWeatherIcon(hourStr, hum) {
+      const h = parseInt(hourStr.slice(0, 2), 10);
+      if (h >= 19 || h <= 5) return '🌙';
+      if (hum >= 82) return '🌫️';
+      if (h >= 11 && h <= 14 && hum < 72) return '☀️';
+      return '⛅';
+    }
 
     function renderHourlyWeather(points, sourceNote) {
       document.getElementById('weather-note').textContent = sourceNote;
 
-      // Render SVG curve
+      // Smooth SVG curve
       const svg = document.getElementById('hourly-svg');
       const W = 360, H = 110, padX = 28, padTop = 24, padBot = 24;
       const temps = points.map((p) => p.temp);
@@ -813,14 +962,18 @@
         `).join('')}
       `;
 
-      // Render horizontal pills
-      document.getElementById('hourly-pills').innerHTML = points.map((p) => `
-        <div class="shrink-0 rounded-xl bg-[#F7F5F0] border border-stone-200 px-3 py-1.5 text-center min-w-[66px]">
-          <div class="text-[10px] font-bold text-stone-500">${p.hour}</div>
-          <div class="text-xs font-extrabold text-[#1E352F] mt-0.5">${Math.round(p.temp)}°C</div>
-          <div class="text-[10px] text-[#8C6239]">💧 ${p.rain}%</div>
-        </div>
-      `).join('');
+      // Strictly uniform width (84px) & height (112px) cards for Temp + Icon + Humidity
+      document.getElementById('hourly-pills').innerHTML = points.map((p) => {
+        const icon = p.icon || pickWeatherIcon(p.hour, p.humidity);
+        return `
+          <div class="w-[84px] min-w-[84px] h-[112px] shrink-0 rounded-xl bg-[#F7F5F0] border border-stone-200 p-2.5 flex flex-col justify-between items-center text-center">
+            <span class="text-[11px] font-bold text-stone-500 leading-none">${p.hour}</span>
+            <span class="text-xl leading-none" aria-hidden="true">${icon}</span>
+            <span class="text-sm font-extrabold text-[#1E352F] leading-none">${Math.round(p.temp)}°C</span>
+            <span class="text-[11px] font-semibold text-[#8C6239] leading-none">💧 ${Math.round(p.humidity)}%</span>
+          </div>
+        `;
+      }).join('');
     }
 
     async function fetchHourlyWeather() {
@@ -833,12 +986,12 @@
       if (cached && cached.points) {
         renderHourlyWeather(cached.points, cached.note);
       } else {
-        renderHourlyWeather(BASELINE_HOURLY, '1 月阿里山巃頭逐時氣候基準曲線（出發前 16 天自動更新預報）');
+        renderHourlyWeather(BASELINE_HOURLY, '1 月阿里山巃頭逐時氣候基準（出發前 16 天自動更新預報）');
       }
 
       if (!navigator.onLine) return;
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=23.435&longitude=120.686&hourly=temperature_2m,precipitation_probability&timezone=Asia%2FTaipei&start_date=2027-01-19&end_date=2027-01-20';
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=23.435&longitude=120.686&hourly=temperature_2m,relative_humidity_2m&timezone=Asia%2FTaipei&start_date=2027-01-19&end_date=2027-01-20';
         const res = await fetch(url);
         if (!res.ok) return;
         const json = await res.json();
@@ -849,15 +1002,18 @@
         h.time.slice(0, 24).forEach((iso, idx) => {
           const hhmm = iso.split('T')[1].slice(0, 5);
           if (targetHours.includes(hhmm)) {
+            const temp = h.temperature_2m[idx];
+            const humidity = h.relative_humidity_2m ? h.relative_humidity_2m[idx] : 75;
             pts.push({
               hour: hhmm,
-              temp: h.temperature_2m[idx],
-              rain: h.precipitation_probability ? h.precipitation_probability[idx] : 10
+              temp,
+              humidity,
+              icon: pickWeatherIcon(hhmm, humidity)
             });
           }
         });
         if (pts.length >= 4) {
-          const note = 'Open-Meteo 1/19 巃頭即時逐時預報';
+          const note = 'Open-Meteo 1/19 巃頭即時逐時預報（氣溫＋相對濕度）';
           localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ points: pts, note }));
           renderHourlyWeather(pts, note);
         }
@@ -865,7 +1021,7 @@
     }
     fetchHourlyWeather();
 
-    // ==================== Timeline Stage (Day 1 / Day 2) ====================
+    // ==================== Timeline Stage (Day 1 / Day 2, No Participants) ====================
     function switchDay(dayPrefix) {
       currentDay = dayPrefix;
       const b1 = document.getElementById('btn-day-1');
@@ -922,8 +1078,8 @@
                 </div>
                 <p class="text-xs mt-1.5 line-clamp-2 ${core ? 'text-stone-200' : 'text-stone-600'}">${item.description}</p>
                 <div class="mt-2.5 flex items-center justify-between text-[11px] ${core ? 'text-[#C5A059]' : 'text-stone-500'}">
-                  <span>👥 ${item.participants || '全員'}</span>
-                  <span class="font-bold">點擊查看詳情 →</span>
+                  <span class="truncate">${item.distance_from_indigo || ''}</span>
+                  <span class="font-bold shrink-0">點擊查看詳情 →</span>
                 </div>
               </button>
             </div>
@@ -953,9 +1109,8 @@
                     <h3 class="font-editorial text-sm font-bold text-[#1E352F] mt-2 leading-snug">${item.title}</h3>
                     <p class="text-xs text-stone-600 mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
                   </div>
-                  <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-                    <span class="truncate">👥 ${item.participants || '自由選擇'}</span>
-                    <span class="font-bold text-[#8C6239] shrink-0">詳情 →</span>
+                  <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-end text-[11px]">
+                    <span class="font-bold text-[#8C6239]">查看詳情與導航 →</span>
                   </div>
                 </button>
               `).join('')}
@@ -965,7 +1120,7 @@
       }).join('');
     }
 
-    // ==================== Bottom Sheet Modal ====================
+    // ==================== Bottom Sheet Modal & Dessert Sub-cards ====================
     const sheetDialog = document.getElementById('sheet-dialog');
     function openSheet(title, html) {
       document.getElementById('sheet-title').textContent = title;
@@ -981,13 +1136,72 @@
       if (e.target === sheetDialog) closeSheet();
     });
 
+    function renderDessertSubCard(s) {
+      return `
+        <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-editorial text-sm font-bold text-[#1E352F]">${s.name}</h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200 shrink-0">${s.rating}</span>
+          </div>
+          <div class="text-[11px] text-stone-600 space-y-0.5">
+            <div>📍 ${s.address}</div>
+            <div>🕒 ${s.hours}</div>
+          </div>
+          <p class="text-xs text-stone-700 leading-relaxed">${s.desc}</p>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <a href="${s.btn1Url}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center py-2 px-1.5 rounded-xl bg-[#1E352F] text-white text-[11px] font-bold text-center">
+              ${s.btn1Label} ↗
+            </a>
+            <a href="${s.btn2Url}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center py-2 px-1.5 rounded-xl bg-[#8C6239] text-white text-[11px] font-bold text-center">
+              ${s.btn2Label} ↗
+            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.mapQuery)}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-center py-2 px-1.5 rounded-xl bg-[#F7F5F0] border border-stone-300 text-[#1E352F] text-[11px] font-bold text-center">
+              導航 ↗
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
     function openActivityDetail(dayPrefix, idx) {
       const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(dayPrefix));
       const item = rows[idx];
       if (!item) return;
+
+      const isCakeBundle = (item.title || '').includes('買蛋糕') || (item.category || '').includes('慶生順路採買');
+      const matchedShop = DESSERT_SHOPS.find((s) =>
+        (item.title || '').includes(s.name.split(' ')[0]) || (item.title || '').includes('然井') || (item.title || '').includes('璟隆')
+          ? s.name.includes('璟隆') && (item.title || '').includes('璟隆') ||
+            s.name.includes('然井') && (item.title || '').includes('然井') ||
+            s.name.includes('旭日') && (item.title || '').includes('旭日') ||
+            s.name.includes('鵝子') && (item.title || '').includes('鵝子')
+          : false
+      );
+
       const mapUrl = item.map_query
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.map_query)}`
         : '';
+
+      let extraHtml = '';
+      if (isCakeBundle) {
+        extraHtml = `
+          <div class="pt-1 space-y-2.5">
+            <div class="text-xs font-extrabold text-[#8C6239]">🎂 4 間山區質感甜點推薦（含官網與開箱食記）</div>
+            ${DESSERT_SHOPS.map(renderDessertSubCard).join('')}
+          </div>
+        `;
+      } else if (matchedShop) {
+        extraHtml = `
+          <div class="pt-1 space-y-2">
+            <div class="text-xs font-extrabold text-[#8C6239]">🍰 店家完整資訊與連結</div>
+            ${renderDessertSubCard(matchedShop)}
+          </div>
+        `;
+      }
+
       openSheet(item.title, `
         <div class="space-y-3 text-xs">
           <div class="flex flex-wrap gap-1.5">
@@ -997,11 +1211,11 @@
           </div>
           <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2 leading-relaxed text-stone-700">
             <p class="text-sm text-stone-800">${item.description}</p>
-            <div class="pt-2 border-t border-stone-100 space-y-1 text-xs">
-              <div><strong class="text-[#1E352F]">👥 參加成員：</strong>${item.participants || '全員'}</div>
+            <div class="pt-2 border-t border-stone-100 text-xs">
               <div><strong class="text-[#1E352F]">🚗 距酒店／車程：</strong>${item.distance_from_indigo || '—'}</div>
             </div>
           </div>
+          ${extraHtml}
           <div class="grid grid-cols-1 gap-2">
             ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#1E352F] text-white font-bold">📍 Google Maps 一鍵導航 ↗</a>` : ''}
             ${item.official_url ? `<a href="${item.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#1E352F] text-[#1E352F] font-bold">🔗 官方網站 / 預約系統 ↗</a>` : ''}
@@ -1085,7 +1299,7 @@
       }
     }
 
-    // ==================== Checklist Sheet ====================
+    // ==================== Checklist Sheet (16-item Categorized Accordion) ====================
     function loadCheckState() {
       try { return JSON.parse(localStorage.getItem(CHECKLIST_STATE_KEY) || '{}'); }
       catch (_) { return {}; }
@@ -1093,13 +1307,20 @@
     function renderChecklistSheet() {
       const rows = db.Alishan_Checklist || [];
       const state = loadCheckState();
-      const cats = Array.from(new Set(rows.map((r) => r.category)));
-      const html = cats.map((cat) => {
+      const cats = Array.from(new Set(rows.map((r) => r.category).filter(Boolean)));
+      const html = cats.map((cat, idx) => {
         const items = rows.filter((r) => r.category === cat);
+        const doneCount = items.filter((it) => Boolean(state[`${cat}::${it.item_name}`])).length;
         return `
-          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2">
-            <h3 class="text-xs font-extrabold text-[#1E352F] border-b border-stone-100 pb-1.5">${cat}</h3>
-            <div class="space-y-2">
+          <details ${idx === 0 ? 'open' : ''} class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-3 text-xs font-extrabold text-[#1E352F]">
+              <span>${cat}</span>
+              <span class="flex items-center gap-2 shrink-0">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">${doneCount}/${items.length}</span>
+                <span class="chev text-stone-400 text-base leading-none">⌄</span>
+              </span>
+            </summary>
+            <div class="px-3.5 pb-3.5 pt-2 space-y-2 border-t border-stone-100">
               ${items.map((it) => {
                 const key = `${cat}::${it.item_name}`;
                 const checked = Boolean(state[key]);
@@ -1110,16 +1331,16 @@
                     <span class="leading-snug">
                       <strong class="text-stone-900">${it.item_name}</strong>
                       ${it.due_or_note ? `<div class="text-[11px] text-stone-500 mt-0.5">${it.due_or_note}</div>` : ''}
-                      ${it.owner ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">負責：${it.owner}</span>` : ''}
+                      ${it.owner ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">${it.owner}</span>` : ''}
                     </span>
                   </label>
                 `;
               }).join('')}
             </div>
-          </div>
+          </details>
         `;
       }).join('');
-      openSheet('✅ 搶位倒數與冬季山區行李', `
+      openSheet('✅ 搶位倒數與冬季山區行李（16 項）', `
         ${html}
         <button type="button" onclick="resetCheckState()" class="w-full py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold">
           重置所有勾選狀態

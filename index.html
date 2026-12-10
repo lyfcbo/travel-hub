@@ -90,8 +90,8 @@
     }
 
     const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
-    const TRIPS_CACHE_KEY = 'travel_hub_trips_index_v1';
-    const TRIPS_SYNC_KEY = 'travel_hub_trips_sync_ts_v1';
+    const TRIPS_CACHE_KEY = 'travel_hub_trips_index_v2';
+    const TRIPS_SYNC_KEY = 'travel_hub_trips_sync_ts_v2';
 
     const FALLBACK_TRIPS = [
       {
@@ -100,7 +100,6 @@
         county_tag: '嘉義・阿里山',
         title: '阿里山英迪格兩日慢活體驗',
         subtitle: '茶香蠟燭・大自然畫廊・龍銀山導覽・手洗愛玉・Hana廚房',
-        members: '峰、JUNG、隊長、Lily',
         theme_style: 'inalishan',
         target_url: './alishan-indigo-202701/',
         status: '籌備中'
@@ -111,7 +110,6 @@
         county_tag: '嘉義・阿里山',
         title: '眠月線一日單攻離線手冊',
         subtitle: '單程 9.2K・24座高空鐵橋・石猴車站折返',
-        members: '峰、JUNG、隊長、書、臻、羽',
         theme_style: 'mianyue-classic',
         target_url: 'https://lyfcbo.github.io/mianyue-20261204/',
         status: '已上線'
@@ -218,8 +216,6 @@
             <div class="px-5 py-3 bg-[#F7F5F0]/70 border-t border-stone-200/70 flex items-center justify-between gap-2 text-[11px]">
               <div class="text-stone-600 truncate">
                 <span class="font-bold text-[#1E352F]">${t.date_range || '待定'}</span>
-                <span class="mx-1">·</span>
-                <span>${t.members}</span>
               </div>
               <span class="font-bold text-[#1E352F] shrink-0">${isExt ? '開啟 ↗' : '進入手冊 →'}</span>
             </div>
