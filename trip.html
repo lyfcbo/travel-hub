@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E352F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>旅遊動態手冊｜Travel Hub</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              moss: '#1E352F',
+              hinoki: '#8C6239',
+              cream: '#F7F5F0',
+              gold: '#C5A059'
+            },
+            fontFamily: {
+              serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+              sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1F2937;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    .font-editorial {
+      font-family: "Noto Serif TC", Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    dialog.bottom-sheet:modal {
+      margin: auto auto 0 auto;
+      width: 100%;
+      max-width: 38rem;
+      max-height: 88dvh;
+      border: none;
+      padding: 0;
+      background: transparent;
+      overscroll-behavior: contain;
+      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    dialog.center-modal:modal {
+      overscroll-behavior: contain;
+      max-width: min(94vw, 34rem);
+      max-height: 90dvh;
+      margin: auto;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(30, 53, 47, 0.68);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#C5A059]/30">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[#1E352F] text-[#F7F5F0] shadow-md">
+    <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2 relative">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="./" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0 transition">
+          ← 返回總覽
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="trip-title" class="font-editorial text-sm sm:text-base font-bold truncate">載入旅程中…</h1>
+            <button type="button" id="status-dot-btn" onclick="toggleSyncTip()" aria-label="同步狀態指示燈"
+                    class="p-1 -m-1 rounded-full focus:outline-none shrink-0">
+              <span id="status-dot" class="block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            </button>
+          </div>
+          <p id="trip-date" class="text-[10px] text-[#C5A059] truncate"></p>
+        </div>
+      </div>
+
+      <button type="button" onclick="copyShareLink()"
+              class="px-3 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold shrink-0">
+        <span id="copy-label">📋 複製連結</span>
+      </button>
+
+      <div id="sync-tooltip" class="hidden absolute left-24 top-12 z-40 px-3 py-1.5 rounded-xl bg-[#111f1b] text-[#F7F5F0] text-[11px] font-medium shadow-lg border border-white/10">
+        離線快取就緒
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
+    <!-- Dynamic Day Switcher -->
+    <div id="day-tabs" class="hidden flex gap-2 overflow-x-auto no-scrollbar bg-stone-200/70 p-1 rounded-2xl"></div>
+
+    <!-- Dynamic Timeline Stage -->
+    <section id="timeline-stage" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500">
+        正在從 Google Sheets 讀取行程資料…
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Bottom Dock -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 shadow-lg" style="padding-bottom: env(safe-area-inset-bottom)">
+    <div class="max-w-2xl mx-auto grid grid-cols-2 h-14">
+      <button type="button" onclick="openVaultSheet()" class="flex items-center justify-center gap-1.5 text-xs font-bold text-[#1E352F] hover:bg-[#F7F5F0]">
+        <span>🔐</span><span>本機票券保險箱</span>
+      </button>
+      <a href="./" class="flex items-center justify-center gap-1.5 text-xs font-bold text-[#8C6239] hover:bg-[#F7F5F0]">
+        <span>🧭</span><span>切換其他旅程</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet -->
+  <dialog id="sheet-dialog" class="bottom-sheet" aria-labelledby="sheet-title">
+    <div class="bg-[#F7F5F0] rounded-t-3xl shadow-2xl border-t border-stone-300 flex flex-col max-h-[88dvh]">
+      <div class="px-4 pt-2.5 pb-3 bg-white rounded-t-3xl border-b border-stone-200 shrink-0">
+        <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-2.5"></div>
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="sheet-title" class="font-editorial text-base font-bold text-[#1E352F] truncate">詳細資訊</h2>
+          <button type="button" onclick="sheetDialog.close()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 shrink-0">✕ 關閉</button>
+        </div>
+      </div>
+      <div id="sheet-body" class="p-4 overflow-y-auto overscroll-contain space-y-3 pb-8"></div>
+    </div>
+  </dialog>
+
+  <!-- QR Zoom -->
+  <dialog id="qr-dialog" class="center-modal" aria-labelledby="qr-dialog-title">
+    <div class="bg-white rounded-2xl overflow-hidden shadow-2xl w-[92vw] max-w-md flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-stone-200 bg-[#F7F5F0]">
+        <h3 id="qr-dialog-title" class="text-sm font-bold text-[#1E352F] truncate">憑證截圖</h3>
+        <button type="button" onclick="document.getElementById('qr-dialog').close()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800">關閉 ✕</button>
+      </div>
+      <div class="p-3 bg-white flex items-center justify-center max-h-[64dvh] overflow-auto">
+        <img id="qr-dialog-img" src="" alt="憑證放大圖" class="max-w-full max-h-[58dvh] object-contain rounded-lg" />
+      </div>
+      <div class="px-4 py-2.5 bg-[#F7F5F0] border-t border-stone-200 flex justify-end">
+        <button type="button" id="qr-delete-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200">刪除此張</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+
+    const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
+    const params = new URLSearchParams(location.search);
+    const sheetName = (params.get('sheet') || 'Alishan_202701').trim();
+    const CACHE_KEY = `travel_hub_sheet_${sheetName}_v1`;
+    const SYNC_TS_KEY = `travel_hub_sheet_ts_${sheetName}_v1`;
+    const VAULT_KEY = `travel_hub_vault_${sheetName}_v1`;
+
+    let rowsData = [];
+    let daysList = [];
+    let currentDay = '';
+    let currentPreviewId = null;
+    let tipTimer = null;
+
+    // Resolve title & date from URL params or cached Trips_Index
+    function initHeaderMeta() {
+      let title = params.get('title') || '';
+      let date = params.get('date') || '';
+      if (!title) {
+        try {
+          const idx = JSON.parse(localStorage.getItem('travel_hub_trips_index_v3') || '[]');
+          const match = idx.find((t) => (t.target_url || '').includes(sheetName) || t.trip_id === sheetName);
+          if (match) {
+            title = match.title || sheetName;
+            date = match.date_range || '';
+          }
+        } catch (_) {}
+      }
+      document.getElementById('trip-title').textContent = title || sheetName;
+      document.getElementById('trip-date').textContent = date || `工作表：${sheetName}`;
+      document.title = `${title || sheetName}｜Travel Hub`;
+    }
+    initHeaderMeta();
+
+    function updateStatusDot(isLive) {
+      const dot = document.getElementById('status-dot');
+      const tip = document.getElementById('sync-tooltip');
+      const ts = localStorage.getItem(SYNC_TS_KEY);
+      if (isLive && navigator.onLine) {
+        dot.className = 'block w-1.5 h-1.5 rounded-full bg-emerald-400';
+        tip.textContent = ts ? `雲端即時模式 · 更新於 ${ts}` : '雲端即時模式';
+      } else {
+        dot.className = 'block w-1.5 h-1.5 rounded-full bg-amber-400';
+        tip.textContent = ts ? `離線快取模式 · 最後同步 ${ts}` : '離線快取模式';
+      }
+    }
+    function toggleSyncTip() {
+      const tip = document.getElementById('sync-tooltip');
+      tip.classList.toggle('hidden');
+      clearTimeout(tipTimer);
+      if (!tip.classList.contains('hidden')) tipTimer = setTimeout(() => tip.classList.add('hidden'), 2600);
+    }
+
+    function copyShareLink() {
+      const label = document.getElementById('copy-label');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(() => {
+          label.textContent = '✓ 已複製';
+          setTimeout(() => { label.textContent = '📋 複製連結'; }, 2000);
+        }).catch(() => {});
+      }
+    }
+
+    function parseGvizJson(text) {
+      const m = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
+      if (!m) throw new Error('Invalid gviz');
+      const table = JSON.parse(m[1]).table;
+      const cols = table.cols.map((c) => c.label || c.id);
+      return (table.rows || []).map((r) => {
+        const obj = {};
+        cols.forEach((col, i) => {
+          const cell = r.c && r.c[i];
+          let val = '';
+          if (cell) val = cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '');
+          obj[col] = String(val).trim();
+        });
+        return obj;
+      }).filter((r) => r.title || r.item_name || r.waypoint_name);
+    }
+
+    function renderAll() {
+      daysList = Array.from(new Set(rowsData.map((r) => r.day).filter(Boolean)));
+      const tabsEl = document.getElementById('day-tabs');
+      if (daysList.length > 1) {
+        if (!currentDay || !daysList.includes(currentDay)) currentDay = daysList[0];
+        tabsEl.classList.remove('hidden');
+        tabsEl.innerHTML = daysList.map((d) => {
+          const active = d === currentDay;
+          return `
+            <button type="button" onclick="selectDay('${d.replace(/'/g, "\\'")}')"
+                    class="flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs font-bold transition ${
+                      active ? 'bg-[#1E352F] text-[#F7F5F0] shadow-sm' : 'text-stone-700 hover:text-[#1E352F]'
+                    }">${d}</button>
+          `;
+        }).join('');
+      } else {
+        currentDay = daysList[0] || '';
+        tabsEl.classList.add('hidden');
+      }
+      renderTimeline();
+    }
+
+    function selectDay(d) {
+      currentDay = d;
+      renderAll();
+    }
+
+    function renderTimeline() {
+      const stage = document.getElementById('timeline-stage');
+      if (!rowsData.length) {
+        stage.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500">找不到「${sheetName}」的行程資料，請確認試算表工作表名稱與公開權限。</div>`;
+        return;
+      }
+      const filtered = currentDay ? rowsData.filter((r) => r.day === currentDay) : rowsData;
+      const groups = [];
+      const map = new Map();
+      filtered.forEach((r, idx) => {
+        const key = r.time_slot || `slot-${idx}`;
+        if (!map.has(key)) {
+          const g = { time_slot: key, items: [] };
+          map.set(key, g);
+          groups.push(g);
+        }
+        map.get(key).items.push({ ...r, _idx: idx });
+      });
+
+      stage.innerHTML = groups.map((g) => {
+        if (g.items.length === 1) {
+          const item = g.items[0];
+          const title = item.title || item.item_name || item.waypoint_name || '項目';
+          const core = /酒店|核心/.test(item.category || '');
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${core ? 'bg-[#1E352F]' : 'bg-[#8C6239]'}"></span>
+                <span class="text-xs font-extrabold ${core ? 'text-[#1E352F]' : 'text-[#8C6239]'}">${g.time_slot}</span>
+                ${item.category ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${core ? 'bg-[#1E352F] text-[#F7F5F0]' : 'bg-stone-200 text-stone-700'}">${item.category}</span>` : ''}
+              </div>
+              <button type="button" onclick="openDetail(${item._idx})"
+                      class="w-full text-left rounded-2xl p-4 border transition ${
+                        core ? 'bg-[#1E352F] text-[#F7F5F0] border-[#1E352F] shadow-md' : 'bg-white text-stone-800 border-stone-200 shadow-sm hover:border-[#C5A059]'
+                      }">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-editorial text-base font-bold leading-snug">${title}</h3>
+                  ${item.reservation_rule ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${core ? 'bg-[#C5A059] text-[#1E352F]' : 'bg-[#F7F5F0] text-[#8C6239] border border-stone-200'}">${item.reservation_rule}</span>` : ''}
+                </div>
+                ${item.description ? `<p class="text-xs mt-1.5 line-clamp-2 ${core ? 'text-stone-200' : 'text-stone-600'}">${item.description}</p>` : ''}
+                <div class="mt-2.5 flex items-center justify-between text-[11px] ${core ? 'text-[#C5A059]' : 'text-stone-500'}">
+                  <span class="truncate">${item.distance_from_indigo || ''}</span>
+                  <span class="font-bold shrink-0">點擊查看詳情 →</span>
+                </div>
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#C5A059]"></span>
+                <span class="text-xs font-extrabold text-[#8C6239]">${g.time_slot}</span>
+                ${g.items[0].category ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200">${g.items[0].category}</span>` : ''}
+              </div>
+              <span class="text-[10px] text-stone-500">左右滑動 (${g.items.length}) →</span>
+            </div>
+            <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+              ${g.items.map((item) => `
+                <button type="button" onclick="openDetail(${item._idx})"
+                        class="snap-start shrink-0 w-[78%] sm:w-[62%] text-left bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-[#C5A059] p-3.5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] border border-stone-200 truncate">${item.distance_from_indigo || '備案'}</span>
+                      <span class="text-[10px] font-bold text-[#1E352F] shrink-0">${item.reservation_rule ? item.reservation_rule.split('（')[0] : ''}</span>
+                    </div>
+                    <h3 class="font-editorial text-sm font-bold text-[#1E352F] mt-2 leading-snug">${item.title}</h3>
+                    <p class="text-xs text-stone-600 mt-1 line-clamp-2">${item.description || ''}</p>
+                  </div>
+                  <div class="mt-3 pt-2 border-t border-stone-100 text-right text-[11px] font-bold text-[#8C6239]">查看詳情 →</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const sheetDialog = document.getElementById('sheet-dialog');
+    sheetDialog.addEventListener('click', (e) => { if (e.target === sheetDialog) sheetDialog.close(); });
+
+    function openDetail(idx) {
+      const filtered = currentDay ? rowsData.filter((r) => r.day === currentDay) : rowsData;
+      const item = filtered[idx];
+      if (!item) return;
+      const mapUrl = item.map_query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.map_query)}` : '';
+      document.getElementById('sheet-title').textContent = item.title || '詳細資訊';
+      document.getElementById('sheet-body').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            ${item.time_slot ? `<span class="px-2.5 py-1 rounded-full bg-[#1E352F] text-white font-bold">${item.time_slot}</span>` : ''}
+            ${item.category ? `<span class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[#8C6239] font-bold">${item.category}</span>` : ''}
+            ${item.reservation_rule ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold">${item.reservation_rule}</span>` : ''}
+          </div>
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2 leading-relaxed text-stone-700">
+            <p class="text-sm text-stone-800">${item.description || ''}</p>
+            ${item.distance_from_indigo ? `<div class="pt-2 border-t border-stone-100"><strong class="text-[#1E352F]">🚗 距離／車程：</strong>${item.distance_from_indigo}</div>` : ''}
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center py-2.5 rounded-xl bg-[#1E352F] text-white font-bold">📍 Google Maps 導航 ↗</a>` : ''}
+            ${item.official_url ? `<a href="${item.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center py-2.5 rounded-xl bg-white border border-[#1E352F] text-[#1E352F] font-bold">🔗 官方網站 / 預約 ↗</a>` : ''}
+            ${item.review_url ? `<a href="${item.review_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center py-2.5 rounded-xl bg-white border border-[#8C6239] text-[#8C6239] font-bold">📖 開箱圖文參考 ↗</a>` : ''}
+          </div>
+        </div>
+      `;
+      sheetDialog.showModal();
+    }
+
+    // Per-sheet Ticket Vault
+    function loadVault() {
+      try { return JSON.parse(localStorage.getItem(VAULT_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function openVaultSheet() {
+      const list = loadVault();
+      document.getElementById('sheet-title').textContent = '🔐 本機票券保險箱';
+      document.getElementById('sheet-body').innerHTML = `
+        <p class="text-xs text-stone-600">截圖自動壓縮並僅存於手機本機，斷網也能放大檢視。</p>
+        <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#1E352F] text-white text-xs font-bold cursor-pointer">
+          <span>＋ 上傳票券截圖（支援多張）</span>
+          <input type="file" accept="image/*" multiple class="sr-only" onchange="handleVaultUpload(this)" />
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${list.map((it) => `
+            <button type="button" onclick="openQrZoom('${it.id}')" class="bg-white rounded-xl border border-stone-200 overflow-hidden text-left shadow-sm">
+              <img src="${it.dataUrl}" alt="${it.name}" class="w-full h-24 object-cover" />
+              <div class="p-1.5 text-[11px] font-semibold text-stone-800 truncate">${it.name}</div>
+            </button>
+          `).join('')}
+        </div>
+        ${list.length ? '' : '<p class="text-xs text-center text-stone-500 py-3">尚未存入任何截圖。</p>'}
+      `;
+      sheetDialog.showModal();
+    }
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxW = 1000;
+            let { width, height } = img;
+            if (width > maxW) { height = Math.round((height * maxW) / width); width = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    async function handleVaultUpload(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const list = loadVault();
+      for (const f of files) {
+        try {
+          list.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: f.name.replace(/\.[^.]+$/, '') || '票券', dataUrl: await compressImage(f) });
+        } catch (_) {}
+      }
+      try { localStorage.setItem(VAULT_KEY, JSON.stringify(list)); } catch (_) { alert('本機空間已滿'); }
+      openVaultSheet();
+    }
+    function openQrZoom(id) {
+      const it = loadVault().find((x) => x.id === id);
+      if (!it) return;
+      currentPreviewId = id;
+      document.getElementById('qr-dialog-title').textContent = it.name;
+      document.getElementById('qr-dialog-img').src = it.dataUrl;
+      document.getElementById('qr-dialog').showModal();
+    }
+    document.getElementById('qr-delete-btn').addEventListener('click', () => {
+      if (!currentPreviewId) return;
+      localStorage.setItem(VAULT_KEY, JSON.stringify(loadVault().filter((x) => x.id !== currentPreviewId)));
+      document.getElementById('qr-dialog').close();
+      openVaultSheet();
+    });
+    document.getElementById('qr-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+    async function loadSheetData() {
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          rowsData = JSON.parse(cached);
+          renderAll();
+        }
+      } catch (_) {}
+
+      if (!navigator.onLine) { updateStatusDot(false); return; }
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(sheetName)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP');
+        const rows = parseGvizJson(await res.text());
+        if (rows.length) {
+          rowsData = rows;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(rows));
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          localStorage.setItem(SYNC_TS_KEY, `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`);
+          renderAll();
+          updateStatusDot(true);
+        }
+      } catch (_) {
+        updateStatusDot(false);
+        if (!rowsData.length) renderTimeline();
+      }
+    }
+    loadSheetData();
+  </script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1E352F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Travel Hub｜個人與好友旅遊總覽</title>
+  <title>CURATED JOURNEYS · 經典路線離線手冊集</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,39 +40,39 @@
     .font-editorial {
       font-family: "Noto Serif TC", Georgia, serif;
     }
+    @keyframes breathe {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .dot-breathe {
+      animation: breathe 2.6s ease-in-out infinite;
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-[#C5A059]/30 pb-12">
+<body class="min-h-screen antialiased selection:bg-[#C5A059]/30 pb-14">
 
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur border-b border-stone-200">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6239]">TRAVEL HUB</span>
-          <span id="net-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">連線中</span>
-        </div>
-        <h1 class="font-editorial text-lg sm:text-xl font-bold text-[#1E352F] truncate">個人與好友旅遊總覽</h1>
+  <!-- Minimalist Top Header -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur border-b border-stone-200/80">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3 relative">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <h1 class="font-editorial text-base sm:text-lg font-bold text-[#1E352F] tracking-wide truncate">
+          CURATED JOURNEYS · 經典路線離線手冊集。
+        </h1>
+        <!-- 6px Breathing Status Dot -->
+        <button type="button" id="status-dot-btn" onclick="toggleSyncTip()" title="檢查更新狀態" aria-label="同步狀態指示燈"
+                class="p-1.5 -m-1.5 rounded-full focus:outline-none shrink-0">
+          <span id="status-dot" class="block w-1.5 h-1.5 rounded-full bg-[#1E352F] dot-breathe"></span>
+        </button>
       </div>
 
-      <button type="button" id="sync-btn" onclick="syncTrips(true)"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#1E352F] text-[#F7F5F0] text-xs font-bold shadow-sm hover:bg-[#2a4a41] active:scale-95 transition shrink-0">
-        <span id="sync-icon">🔄</span>
-        <span id="sync-label">同步最新行程</span>
-      </button>
+      <!-- Subtle Tooltip on Hover/Click -->
+      <div id="sync-tooltip" class="hidden absolute right-4 top-12 z-40 px-3 py-1.5 rounded-xl bg-[#1E352F] text-[#F7F5F0] text-[11px] font-medium shadow-lg">
+        預設離線資料已載入
+      </div>
     </div>
   </header>
 
   <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
-
-    <!-- Editorial Intro -->
-    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-4">
-      <div>
-        <p class="text-xs text-[#8C6239] font-medium tracking-wider">CURATED JOURNEYS · OFFLINE-FIRST</p>
-        <p class="text-sm text-stone-600 mt-1">山林慢活與經典路線離線手冊集，支援 Google Sheets 雲端同步與飛航模式離線瀏覽。</p>
-      </div>
-      <div id="sync-time" class="text-[11px] text-stone-500 shrink-0">預設資料已載入</div>
-    </section>
 
     <!-- Dynamic County Filter Pills -->
     <section aria-label="縣市分類篩選" class="flex flex-wrap gap-2" id="filter-bar"></section>
@@ -90,8 +90,8 @@
     }
 
     const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
-    const TRIPS_CACHE_KEY = 'travel_hub_trips_index_v2';
-    const TRIPS_SYNC_KEY = 'travel_hub_trips_sync_ts_v2';
+    const TRIPS_CACHE_KEY = 'travel_hub_trips_index_v3';
+    const TRIPS_SYNC_KEY = 'travel_hub_trips_sync_ts_v3';
 
     const FALLBACK_TRIPS = [
       {
@@ -118,14 +118,37 @@
 
     let currentCounty = 'ALL';
     let tripsData = loadCachedTrips();
+    let tipTimer = null;
 
-    function updateNetPill() {
-      const el = document.getElementById('net-pill');
-      el.textContent = navigator.onLine ? '● 連線中' : '✈ 離線快取';
+    function updateStatusDot(isLive) {
+      const dot = document.getElementById('status-dot');
+      const btn = document.getElementById('status-dot-btn');
+      const tip = document.getElementById('sync-tooltip');
+      const ts = localStorage.getItem(TRIPS_SYNC_KEY);
+      if (isLive && navigator.onLine) {
+        dot.className = 'block w-1.5 h-1.5 rounded-full bg-[#1E352F] dot-breathe';
+        const msg = ts ? `雲端即時模式 · 更新於 ${ts}` : '雲端即時模式';
+        btn.title = msg;
+        tip.textContent = msg;
+      } else {
+        dot.className = 'block w-1.5 h-1.5 rounded-full bg-amber-500 dot-breathe';
+        const msg = ts ? `離線快取模式 · 最後同步 ${ts}` : '離線快取模式';
+        btn.title = msg;
+        tip.textContent = msg;
+      }
     }
-    window.addEventListener('online', () => { updateNetPill(); syncTrips(false); });
-    window.addEventListener('offline', updateNetPill);
-    updateNetPill();
+
+    function toggleSyncTip() {
+      const tip = document.getElementById('sync-tooltip');
+      tip.classList.toggle('hidden');
+      clearTimeout(tipTimer);
+      if (!tip.classList.contains('hidden')) {
+        tipTimer = setTimeout(() => tip.classList.add('hidden'), 2600);
+      }
+    }
+
+    window.addEventListener('online', () => syncTripsBackground());
+    window.addEventListener('offline', () => updateStatusDot(false));
 
     function loadCachedTrips() {
       try {
@@ -160,6 +183,16 @@
       }).filter((row) => row.title);
     }
 
+    function resolveTargetUrl(t) {
+      const raw = (t.target_url || '').trim();
+      if (!raw) return '#';
+      if (/^https?:\/\//.test(raw) || raw.startsWith('./') || raw.startsWith('/')) {
+        return raw;
+      }
+      // Sheet name directly -> route to universal trip.html template
+      return `./trip.html?sheet=${encodeURIComponent(raw)}&title=${encodeURIComponent(t.title || '')}&date=${encodeURIComponent(t.date_range || '')}`;
+    }
+
     function renderFilters() {
       const counties = Array.from(new Set(tripsData.map((t) => t.county_tag).filter(Boolean)));
       const bar = document.getElementById('filter-bar');
@@ -192,15 +225,16 @@
 
       const grid = document.getElementById('trips-grid');
       grid.innerHTML = list.map((t) => {
+        const href = resolveTargetUrl(t);
+        const isExt = /^https?:\/\//.test(href);
         const isIndigo = t.theme_style === 'inalishan';
-        const isExt = /^https?:\/\//.test(t.target_url);
         const accentBar = isIndigo ? 'bg-[#1E352F]' : 'bg-[#588157]';
         const badgeCls = t.status === '已上線'
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
           : 'bg-amber-50 text-[#8C6239] border-amber-200';
 
         return `
-          <a href="${t.target_url}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''}
+          <a href="${href}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''}
              class="group block bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition overflow-hidden flex flex-col justify-between">
             <div>
               <div class="h-1.5 w-full ${accentBar}"></div>
@@ -214,9 +248,7 @@
               </div>
             </div>
             <div class="px-5 py-3 bg-[#F7F5F0]/70 border-t border-stone-200/70 flex items-center justify-between gap-2 text-[11px]">
-              <div class="text-stone-600 truncate">
-                <span class="font-bold text-[#1E352F]">${t.date_range || '待定'}</span>
-              </div>
+              <span class="font-bold text-[#1E352F]">${t.date_range || '待定'}</span>
               <span class="font-bold text-[#1E352F] shrink-0">${isExt ? '開啟 ↗' : '進入手冊 →'}</span>
             </div>
           </a>
@@ -224,17 +256,11 @@
       }).join('');
     }
 
-    async function syncTrips(manual) {
-      const label = document.getElementById('sync-label');
-      if (manual) label.textContent = '同步中…';
+    async function syncTripsBackground() {
       if (!navigator.onLine) {
-        if (manual) {
-          label.textContent = '離線快取中';
-          setTimeout(() => { label.textContent = '同步最新行程'; }, 1800);
-        }
+        updateStatusDot(false);
         return;
       }
-
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 6000);
       try {
@@ -242,8 +268,7 @@
         const res = await fetch(url, { signal: controller.signal });
         clearTimeout(timer);
         if (!res.ok) throw new Error('HTTP');
-        const txt = await res.text();
-        const rows = parseGvizJson(txt);
+        const rows = parseGvizJson(await res.text());
         if (rows.length) {
           tripsData = rows;
           localStorage.setItem(TRIPS_CACHE_KEY, JSON.stringify(rows));
@@ -251,31 +276,20 @@
           const pad = (n) => String(n).padStart(2, '0');
           const ts = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
           localStorage.setItem(TRIPS_SYNC_KEY, ts);
-          document.getElementById('sync-time').textContent = `雲端已同步：${ts}`;
           renderFilters();
           renderTrips();
-        }
-        if (manual) {
-          label.textContent = '✓ 已同步';
-          setTimeout(() => { label.textContent = '同步最新行程'; }, 2000);
+          updateStatusDot(true);
         }
       } catch (_) {
         clearTimeout(timer);
-        if (manual) {
-          label.textContent = '同步失敗(已用快取)';
-          setTimeout(() => { label.textContent = '同步最新行程'; }, 2000);
-        }
+        updateStatusDot(false);
       }
     }
 
-    try {
-      const lastTs = localStorage.getItem(TRIPS_SYNC_KEY);
-      if (lastTs) document.getElementById('sync-time').textContent = `雲端快取：${lastTs}`;
-    } catch (_) {}
-
+    updateStatusDot(navigator.onLine);
     renderFilters();
     renderTrips();
-    syncTrips(false);
+    syncTripsBackground();
   </script>
 </body>
 </html>

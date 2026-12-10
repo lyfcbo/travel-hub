@@ -105,61 +105,56 @@
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 bg-[#1E352F] text-[#F7F5F0] shadow-md">
-    <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2 relative">
       <div class="flex items-center gap-2 min-w-0">
         <a href="../" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0 transition">
           ← 返回旅遊總覽
         </a>
-        <div class="min-w-0">
-          <h1 class="font-editorial text-sm sm:text-base font-bold truncate">阿里山英迪格兩日慢活</h1>
-          <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜巃頭・阿里山</p>
+        <div class="min-w-0 flex items-center gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-editorial text-sm sm:text-base font-bold truncate">阿里山英迪格兩日慢活</h1>
+              <button type="button" id="status-dot-btn" onclick="toggleSyncTip()" title="同步狀態" aria-label="同步狀態指示燈"
+                      class="p-1 -m-1 rounded-full focus:outline-none shrink-0">
+                <span id="status-dot" class="block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              </button>
+            </div>
+            <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜巃頭・阿里山</p>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="syncAllSheets(true)" title="同步最新行程"
-                class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-[11px] font-bold">
-          <span id="sync-label">🔄 同步</span>
-        </button>
-        <button type="button" onclick="copyLineReminder()"
-                class="px-2.5 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold">
-          <span id="copy-line-label">📋 複製提醒</span>
-        </button>
+      <button type="button" onclick="copyLineReminder()"
+              class="px-3 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold shrink-0">
+        <span id="copy-line-label">📋 複製提醒</span>
+      </button>
+
+      <div id="sync-tooltip" class="hidden absolute left-24 top-12 z-40 px-3 py-1.5 rounded-xl bg-[#111f1b] text-[#F7F5F0] text-[11px] font-medium shadow-lg border border-white/10">
+        離線快取已就緒
       </div>
     </div>
   </header>
 
   <main class="max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
 
-    <!-- 頂部固定儀表板：逐時天氣（氣溫＋相對濕度）折線圖 ＋ 搶位倒數 -->
+    <!-- 頂部黃金區：單排等寬高逐時天氣 ＋ 當日核心動線快覽條 -->
     <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-bold tracking-widest uppercase text-[#8C6239]">HOURLY WEATHER · 巃頭／隙頂</span>
-            <span id="net-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">連線中</span>
-          </div>
-          <p id="weather-note" class="text-[11px] text-stone-500 mt-0.5">載入逐時預報中…</p>
-        </div>
-        <div id="countdown-pill" class="text-right px-3 py-1.5 rounded-xl bg-[#1E352F]/8 border border-[#C5A059]/40 shrink-0">
-          <div class="text-[10px] font-bold text-[#8C6239]">12/20 搶位倒數</div>
-          <div id="countdown-days" class="font-editorial text-sm font-bold text-[#1E352F]">— 天</div>
-        </div>
+      <div>
+        <div class="text-[10px] font-bold tracking-widest uppercase text-[#8C6239]">HOURLY WEATHER · 巃頭／隙頂</div>
+        <p id="weather-note" class="text-[11px] text-stone-500 mt-0.5">出發前 16 天自動切換為 Open-Meteo 逐日即時預報（目前顯示 1 月巃頭氣候基準）</p>
       </div>
 
-      <!-- Smooth SVG Hourly Temperature Line Chart -->
-      <div class="rounded-xl bg-[#F7F5F0] border border-stone-200/80 p-2.5">
-        <svg id="hourly-svg" viewBox="0 0 360 110" class="w-full h-auto" role="img" aria-label="阿里山巃頭逐時氣溫折線圖"></svg>
-      </div>
+      <!-- Single-Row Strictly Equal-Width & Equal-Height Hourly Cards (w-[76px] h-[108px]) -->
+      <div id="hourly-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
 
-      <!-- Strictly Equal-Width & Equal-Height Hourly Cards (Temp + Humidity) -->
-      <div id="hourly-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <!-- 當日核心動線快覽條 (Dynamic per Day 1 / Day 2) -->
+      <div id="day-route-strip" class="rounded-xl bg-[#F7F5F0] border border-stone-200/90 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"></div>
 
-      <!-- Dynamic Onion Clothing & Special Reminders -->
+      <!-- Single-Line Gear Reminder Pills -->
       <div class="pt-1 border-t border-stone-100 flex flex-wrap gap-1.5 text-[11px]">
-        <span class="px-2.5 py-1 rounded-full bg-[#1E352F] text-[#F7F5F0] font-bold">🧥 06:00 觀星台：防風羽絨＋毛帽</span>
-        <span class="px-2.5 py-1 rounded-full bg-[#8C6239]/15 text-[#8C6239] font-bold">🏊 頂樓溫水泳池：泳衣＋泳帽</span>
-        <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-semibold">👕 洋蔥式保暖・防滑鞋</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#1E352F]/8 text-[#1E352F] font-semibold">頂樓溫水泳池（必帶泳衣帽）</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#8C6239]/10 text-[#8C6239] font-semibold">步道導覽（禁穿拖鞋）</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-semibold">日夜溫差 8°C（洋蔥式保暖）</span>
       </div>
     </section>
 
@@ -804,30 +799,37 @@
       return FALLBACK_DB;
     }
 
-    function updateNetPill() {
-      document.getElementById('net-pill').textContent = navigator.onLine ? '● 連線中' : '✈ 離線快取';
-    }
-    window.addEventListener('online', () => { updateNetPill(); syncAllSheets(false); fetchHourlyWeather(); });
-    window.addEventListener('offline', updateNetPill);
-    updateNetPill();
+    let tipTimer = null;
+    const SYNC_TS_KEY = 'alishan_indigo_sync_ts_v3';
 
-    // ==================== Countdown ====================
-    function updateCountdown() {
-      const now = new Date();
-      const grabDate = new Date('2026-12-20T00:00:00+08:00');
-      const tripDate = new Date('2027-01-19T00:00:00+08:00');
-      const diffGrab = Math.ceil((grabDate - now) / 86400000);
-      const diffTrip = Math.ceil((tripDate - now) / 86400000);
-      const pill = document.getElementById('countdown-pill');
-      if (diffGrab >= 0) {
-        pill.querySelector('div:first-child').textContent = '12/20 搶位倒數';
-        document.getElementById('countdown-days').textContent = diffGrab === 0 ? '就是今天！' : `${diffGrab} 天`;
+    function updateStatusDot(isLive) {
+      const dot = document.getElementById('status-dot');
+      const btn = document.getElementById('status-dot-btn');
+      const tip = document.getElementById('sync-tooltip');
+      const ts = localStorage.getItem(SYNC_TS_KEY);
+      if (isLive && navigator.onLine) {
+        dot.className = 'block w-1.5 h-1.5 rounded-full bg-emerald-400';
+        const msg = ts ? `雲端即時模式 · 更新於 ${ts}` : '雲端即時模式';
+        btn.title = msg;
+        tip.textContent = msg;
       } else {
-        pill.querySelector('div:first-child').textContent = '距離出發還有';
-        document.getElementById('countdown-days').textContent = diffTrip > 0 ? `${diffTrip} 天` : '旅途愉快';
+        dot.className = 'block w-1.5 h-1.5 rounded-full bg-amber-400';
+        const msg = ts ? `離線快取模式 · 最後同步 ${ts}` : '離線快取模式';
+        btn.title = msg;
+        tip.textContent = msg;
       }
     }
-    updateCountdown();
+    function toggleSyncTip() {
+      const tip = document.getElementById('sync-tooltip');
+      tip.classList.toggle('hidden');
+      clearTimeout(tipTimer);
+      if (!tip.classList.contains('hidden')) {
+        tipTimer = setTimeout(() => tip.classList.add('hidden'), 2600);
+      }
+    }
+    window.addEventListener('online', () => { syncAllSheets(); fetchHourlyWeather(); });
+    window.addEventListener('offline', () => updateStatusDot(false));
+    updateStatusDot(navigator.onLine);
 
     // ==================== Copy LINE Reminder ====================
     function copyLineReminder() {
@@ -871,17 +873,11 @@
       });
     }
 
-    async function syncAllSheets(manual) {
-      const label = document.getElementById('sync-label');
-      if (manual) label.textContent = '同步中…';
+    async function syncAllSheets() {
       if (!navigator.onLine) {
-        if (manual) {
-          label.textContent = '離線中';
-          setTimeout(() => { label.textContent = '🔄 同步'; }, 1600);
-        }
+        updateStatusDot(false);
         return;
       }
-
       const sheets = ['Alishan_202701', 'Alishan_Spots_Elevation', 'Alishan_Checklist'];
       try {
         const results = await Promise.all(sheets.map(async (s) => {
@@ -896,27 +892,35 @@
         });
         db = nextDb;
         localStorage.setItem(DB_CACHE_KEY, JSON.stringify(db));
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        localStorage.setItem(SYNC_TS_KEY, `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`);
         renderTimeline();
-        if (manual) {
-          label.textContent = '✓ 已同步';
-          setTimeout(() => { label.textContent = '🔄 同步'; }, 2000);
-        }
+        updateStatusDot(true);
       } catch (_) {
-        if (manual) {
-          label.textContent = '已用快取';
-          setTimeout(() => { label.textContent = '🔄 同步'; }, 2000);
-        }
+        updateStatusDot(false);
       }
     }
 
-    // ==================== Hourly Weather SVG Chart + Uniform Cards ====================
-    const BASELINE_HOURLY = [
-      { hour: '06:00', temp: 7, humidity: 85, icon: '🌫️' },
-      { hour: '09:00', temp: 11, humidity: 75, icon: '⛅' },
-      { hour: '12:00', temp: 15, humidity: 65, icon: '☀️' },
-      { hour: '16:00', temp: 12, humidity: 80, icon: '🌫️' },
-      { hour: '20:00', temp: 8, humidity: 88, icon: '🌙' }
-    ];
+    // ==================== Hourly Weather Single-Row Equal Cards (Day 1 / Day 2) ====================
+    const BASELINE_BY_DAY = {
+      'Day 1': [
+        { hour: '06:00', temp: 7, humidity: 85, icon: '🌫️' },
+        { hour: '09:00', temp: 11, humidity: 75, icon: '⛅' },
+        { hour: '12:00', temp: 15, humidity: 65, icon: '☀️' },
+        { hour: '16:00', temp: 12, humidity: 80, icon: '🌫️' },
+        { hour: '20:00', temp: 8, humidity: 88, icon: '🌙' }
+      ],
+      'Day 2': [
+        { hour: '06:00', temp: 6, humidity: 86, icon: '🌫️' },
+        { hour: '09:00', temp: 11, humidity: 74, icon: '⛅' },
+        { hour: '12:00', temp: 16, humidity: 62, icon: '☀️' },
+        { hour: '16:00', temp: 13, humidity: 78, icon: '⛅' },
+        { hour: '20:00', temp: 9, humidity: 84, icon: '🌙' }
+      ]
+    };
+    let weatherByDay = { ...BASELINE_BY_DAY };
+    let weatherNoteText = '出發前 16 天自動切換為 Open-Meteo 逐日即時預報（目前顯示 1 月巃頭氣候基準）';
 
     function pickWeatherIcon(hourStr, hum) {
       const h = parseInt(hourStr.slice(0, 2), 10);
@@ -926,47 +930,13 @@
       return '⛅';
     }
 
-    function renderHourlyWeather(points, sourceNote) {
-      document.getElementById('weather-note').textContent = sourceNote;
-
-      // Smooth SVG curve
-      const svg = document.getElementById('hourly-svg');
-      const W = 360, H = 110, padX = 28, padTop = 24, padBot = 24;
-      const temps = points.map((p) => p.temp);
-      const minT = Math.min(...temps) - 2;
-      const maxT = Math.max(...temps) + 2;
-      const spanT = Math.max(maxT - minT, 4);
-
-      const coords = points.map((p, idx) => {
-        const x = padX + (idx * (W - padX * 2)) / Math.max(points.length - 1, 1);
-        const y = padTop + ((maxT - p.temp) / spanT) * (H - padTop - padBot);
-        return { x, y, ...p };
-      });
-
-      const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-      const area = `${coords[0].x.toFixed(1)},${H - padBot} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${H - padBot}`;
-
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#C5A059" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="#C5A059" stop-opacity="0.02"/>
-          </linearGradient>
-        </defs>
-        <polygon points="${area}" fill="url(#tempGrad)" />
-        <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        ${coords.map((c) => `
-          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
-          <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="10" font-weight="bold">${Math.round(c.temp)}°</text>
-          <text x="${c.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#78716C" font-size="9">${c.hour}</text>
-        `).join('')}
-      `;
-
-      // Strictly uniform width (84px) & height (112px) cards for Temp + Icon + Humidity
+    function renderHourlyWeatherForCurrentDay() {
+      document.getElementById('weather-note').textContent = weatherNoteText;
+      const points = weatherByDay[currentDay] || BASELINE_BY_DAY['Day 1'];
       document.getElementById('hourly-pills').innerHTML = points.map((p) => {
         const icon = p.icon || pickWeatherIcon(p.hour, p.humidity);
         return `
-          <div class="w-[84px] min-w-[84px] h-[112px] shrink-0 rounded-xl bg-[#F7F5F0] border border-stone-200 p-2.5 flex flex-col justify-between items-center text-center">
+          <div class="w-[76px] h-[108px] flex-shrink-0 rounded-xl bg-[#F7F5F0] border border-stone-200 p-2 flex flex-col justify-between items-center text-center">
             <span class="text-[11px] font-bold text-stone-500 leading-none">${p.hour}</span>
             <span class="text-xl leading-none" aria-hidden="true">${icon}</span>
             <span class="text-sm font-extrabold text-[#1E352F] leading-none">${Math.round(p.temp)}°C</span>
@@ -976,19 +946,46 @@
       }).join('');
     }
 
+    function renderDayRouteStrip() {
+      const el = document.getElementById('day-route-strip');
+      if (currentDay === 'Day 1') {
+        el.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-[#8C6239] tracking-wide">DAY 1 核心動線</div>
+            <div class="text-xs font-bold text-[#1E352F] mt-0.5 leading-relaxed">11:15 寄行李 → 11:30 茶香蠟燭 → 午後自由選 → 16:00 大自然畫廊</div>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('阿里山英迪格酒店')}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#1E352F] text-white text-[11px] font-bold shrink-0 hover:opacity-90">
+            📍 導航至英迪格 ↗
+          </a>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-[#8C6239] tracking-wide">DAY 2 核心動線</div>
+            <div class="text-xs font-bold text-[#1E352F] mt-0.5 leading-relaxed">06:00 晨曦池畔 → 09:00 黃老師龍銀山 → 11:30 手洗愛玉 → 13:00 Hana 廚房</div>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('來吉Hana廚房')}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-[#1E352F] text-white text-[11px] font-bold shrink-0 hover:opacity-90">
+            📍 導航至 Hana 廚房 ↗
+          </a>
+        `;
+      }
+    }
+
     async function fetchHourlyWeather() {
-      let cached = null;
       try {
         const raw = localStorage.getItem(WEATHER_CACHE_KEY);
-        if (raw) cached = JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.byDay) {
+            weatherByDay = parsed.byDay;
+            weatherNoteText = parsed.note;
+          }
+        }
       } catch (_) {}
 
-      if (cached && cached.points) {
-        renderHourlyWeather(cached.points, cached.note);
-      } else {
-        renderHourlyWeather(BASELINE_HOURLY, '1 月阿里山巃頭逐時氣候基準（出發前 16 天自動更新預報）');
-      }
-
+      renderHourlyWeatherForCurrentDay();
       if (!navigator.onLine) return;
       try {
         const url = 'https://api.open-meteo.com/v1/forecast?latitude=23.435&longitude=120.686&hourly=temperature_2m,relative_humidity_2m&timezone=Asia%2FTaipei&start_date=2027-01-19&end_date=2027-01-20';
@@ -998,28 +995,27 @@
         const h = json && json.hourly;
         if (!h || !h.time || !h.time.length) return;
         const targetHours = ['06:00', '09:00', '12:00', '16:00', '20:00'];
-        const pts = [];
-        h.time.slice(0, 24).forEach((iso, idx) => {
-          const hhmm = iso.split('T')[1].slice(0, 5);
-          if (targetHours.includes(hhmm)) {
-            const temp = h.temperature_2m[idx];
-            const humidity = h.relative_humidity_2m ? h.relative_humidity_2m[idx] : 75;
-            pts.push({
-              hour: hhmm,
-              temp,
-              humidity,
-              icon: pickWeatherIcon(hhmm, humidity)
-            });
-          }
+        const d1 = [], d2 = [];
+        h.time.forEach((iso, idx) => {
+          const [datePart, timePart] = iso.split('T');
+          const hhmm = timePart.slice(0, 5);
+          if (!targetHours.includes(hhmm)) return;
+          const temp = h.temperature_2m[idx];
+          const humidity = h.relative_humidity_2m ? h.relative_humidity_2m[idx] : 75;
+          const pt = { hour: hhmm, temp, humidity, icon: pickWeatherIcon(hhmm, humidity) };
+          if (datePart === '2027-01-19') d1.push(pt);
+          if (datePart === '2027-01-20') d2.push(pt);
         });
-        if (pts.length >= 4) {
-          const note = 'Open-Meteo 1/19 巃頭即時逐時預報（氣溫＋相對濕度）';
-          localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ points: pts, note }));
-          renderHourlyWeather(pts, note);
+        if (d1.length >= 4 && d2.length >= 4) {
+          weatherByDay = { 'Day 1': d1, 'Day 2': d2 };
+          weatherNoteText = 'Open-Meteo 巃頭即時逐時預報（氣溫＋相對濕度）';
+          localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ byDay: weatherByDay, note: weatherNoteText }));
+          renderHourlyWeatherForCurrentDay();
         }
       } catch (_) {}
     }
     fetchHourlyWeather();
+    renderDayRouteStrip();
 
     // ==================== Timeline Stage (Day 1 / Day 2, No Participants) ====================
     function switchDay(dayPrefix) {
@@ -1030,6 +1026,8 @@
       const idleCls = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:text-[#1E352F]';
       b1.className = dayPrefix === 'Day 1' ? activeCls : idleCls;
       b2.className = dayPrefix === 'Day 2' ? activeCls : idleCls;
+      renderHourlyWeatherForCurrentDay();
+      renderDayRouteStrip();
       renderTimeline();
     }
 

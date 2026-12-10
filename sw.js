@@ -1,7 +1,8 @@
-const CACHE_NAME = 'travel-hub-v2';
+const CACHE_NAME = 'travel-hub-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './trip.html',
   './manifest.json',
   './alishan-indigo-202701/',
   './alishan-indigo-202701/index.html'
