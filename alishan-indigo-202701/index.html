@@ -38,33 +38,14 @@
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     }
-    .font-editorial {
-      font-family: "Noto Serif TC", Georgia, serif;
-    }
-    .bottom-dock {
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    details > summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-    }
-    details > summary::-webkit-details-marker {
-      display: none;
-    }
-    details[open] > summary .chev {
-      transform: rotate(180deg);
-    }
-    .chev {
-      transition: transform 0.2s ease;
-    }
+    .font-editorial { font-family: "Noto Serif TC", Georgia, serif; }
+    .bottom-dock { padding-bottom: env(safe-area-inset-bottom); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    details > summary { list-style: none; cursor: pointer; user-select: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary .chev { transform: rotate(180deg); }
+    .chev { transition: transform 0.2s ease; }
     dialog.bottom-sheet:modal {
       margin: auto auto 0 auto;
       width: 100%;
@@ -110,21 +91,19 @@
         <a href="../" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0 transition">
           ← 返回旅遊總覽
         </a>
-        <div class="min-w-0 flex items-center gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="font-editorial text-sm sm:text-base font-bold truncate">阿里山英迪格兩日慢活</h1>
-              <button type="button" id="status-dot-btn" onclick="toggleSyncTip()" title="同步狀態" aria-label="同步狀態指示燈"
-                      class="p-1 -m-1 rounded-full focus:outline-none shrink-0">
-                <span id="status-dot" class="block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              </button>
-            </div>
-            <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜巃頭・阿里山</p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-editorial text-sm sm:text-base font-bold truncate">阿里山英迪格兩日慢活</h1>
+            <button type="button" id="status-dot-btn" title="同步狀態" aria-label="同步狀態指示燈"
+                    class="p-1 -m-1 rounded-full focus:outline-none shrink-0">
+              <span id="status-dot" class="block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            </button>
           </div>
+          <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜巃頭・阿里山</p>
         </div>
       </div>
 
-      <button type="button" onclick="copyLineReminder()"
+      <button type="button" id="copy-line-btn"
               class="px-3 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold shrink-0">
         <span id="copy-line-label">📋 複製提醒</span>
       </button>
@@ -170,11 +149,11 @@
 
     <!-- Day 1 / Day 2 Switcher -->
     <div class="grid grid-cols-2 gap-2 bg-stone-200/70 p-1 rounded-2xl">
-      <button type="button" id="btn-day-1" onclick="switchDay('Day 1')"
+      <button type="button" id="btn-day-1" data-switch-day="Day 1"
               class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-[#1E352F] text-[#F7F5F0] shadow-sm">
         Day 1｜1/19（週二）
       </button>
-      <button type="button" id="btn-day-2" onclick="switchDay('Day 2')"
+      <button type="button" id="btn-day-2" data-switch-day="Day 2"
               class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:text-[#1E352F]">
         Day 2｜1/20（週三）
       </button>
@@ -188,19 +167,19 @@
   <!-- Bottom Tool Dock (4 Boutique Drawers) -->
   <nav aria-label="精品工具列" class="bottom-dock fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 shadow-lg">
     <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
-      <button type="button" onclick="openDock('elev')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+      <button type="button" data-dock="elev" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
         <span class="text-lg leading-none">⛰️</span>
         <span class="text-[10px] font-bold">地勢海拔圖</span>
       </button>
-      <button type="button" onclick="openDock('photo')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+      <button type="button" data-dock="photo" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
         <span class="text-lg leading-none">📸</span>
         <span class="text-[10px] font-bold">拍照與連結</span>
       </button>
-      <button type="button" onclick="openDock('check')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+      <button type="button" data-dock="check" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
         <span class="text-lg leading-none">✅</span>
         <span class="text-[10px] font-bold">搶位與行李</span>
       </button>
-      <button type="button" onclick="openDock('vault')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+      <button type="button" data-dock="vault" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
         <span class="text-lg leading-none">🔐</span>
         <span class="text-[10px] font-bold">本機票券箱</span>
       </button>
@@ -214,7 +193,7 @@
         <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-2.5"></div>
         <div class="flex items-center justify-between gap-2">
           <h2 id="sheet-title" class="font-editorial text-base font-bold text-[#1E352F] truncate">詳細資訊</h2>
-          <button type="button" onclick="closeSheet()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 shrink-0">
+          <button type="button" id="sheet-close-btn" class="text-xs font-bold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 shrink-0">
             ✕ 關閉
           </button>
         </div>
@@ -231,7 +210,7 @@
           <span id="qr-dialog-cat" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1E352F] text-white mb-0.5">分類</span>
           <h3 id="qr-dialog-title" class="text-sm font-bold text-[#1E352F] truncate">憑證截圖</h3>
         </div>
-        <button type="button" onclick="document.getElementById('qr-dialog').close()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 shrink-0">
+        <button type="button" id="qr-close-btn" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 shrink-0">
           關閉 ✕
         </button>
       </div>
@@ -247,20 +226,8 @@
     </div>
   </dialog>
 
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('../sw.js').catch(() => {});
-      });
-    }
-
-    const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
-    const DB_CACHE_KEY = 'alishan_indigo_db_v4';
-    const CHECKLIST_STATE_KEY = 'alishan_indigo_check_state_v2';
-    const VAULT_STORAGE_KEY = 'alishan_indigo_vault_v1';
-    const WEATHER_CACHE_KEY = 'alishan_indigo_weather_v4';
-
-    const FALLBACK_DB = {
+  <!-- Pure JSON Fallback Data (Isolated from JS Parser) -->
+  <script id="fallback-db" type="application/json">{
   "Trips_Index": [
     {
       "trip_id": "alishan-indigo-202701",
@@ -796,7 +763,245 @@
       "status": "未完成"
     }
   ]
-};
+}</script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../sw.js').catch(() => {});
+      });
+    }
+
+    const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
+    const DB_CACHE_KEY = 'alishan_202701_cache_v5';
+    const WEATHER_CACHE_KEY = 'alishan_202701_weather_v5';
+    const CHECKLIST_STATE_KEY = 'alishan_202701_check_v5';
+    const VAULT_STORAGE_KEY = 'alishan_indigo_vault_v1';
+    const SYNC_TS_KEY = 'alishan_202701_sync_ts_v5';
+
+    // Auto-purge legacy incompatible localStorage keys
+    try {
+      [
+        'alishan_indigo_db_v1', 'alishan_indigo_db_v2', 'alishan_indigo_db_v4',
+        'alishan_indigo_weather_v1', 'alishan_indigo_weather_v2', 'alishan_indigo_weather_v4',
+        'alishan_indigo_check_state_v1', 'alishan_indigo_check_state_v2',
+        'alishan_indigo_sync_ts_v3'
+      ].forEach((k) => localStorage.removeItem(k));
+    } catch (_) {}
+
+    const DESSERT_SHOPS = [
+      {
+        name: '鵝子有點懶 café',
+        rating: '4.9★｜$200-400',
+        address: '嘉義縣竹崎鄉中和村石棹22-27號',
+        hours: '12:00–20:30 營業（不定期公休）',
+        desc: '石棹秘境咖啡廳，主打限量原味／可可巴斯克乳酪蛋糕與水果蛋糕捲，整模韓式水果鮮奶油蛋糕需提前 3 天私訊 IG 預訂。',
+        btn1Label: '店家介紹',
+        btn1Url: 'https://site.traiwan.com/hzr052561657/index.html',
+        btn2Label: '甜點商品頁',
+        btn2Url: 'https://myship.7-11.com.tw/seller/profile?id=GM2211191866240',
+        mapQuery: '嘉義縣竹崎鄉中和村石棹22-27號'
+      },
+      {
+        name: 'ZENGIN 然井茗露 × 阿里山霧很濃',
+        rating: '4.4★｜$200-400',
+        address: '嘉義縣阿里山鄉樂野村4鄰123之18號',
+        hours: '11:00–19:00 營業（週三公休）',
+        desc: '專賣精緻法式甜點與原片高山茶，招牌「蜜香紅茶聖多諾黑」、「鐵觀音的心事」，適合買回飯店搭配美景享用。',
+        btn1Label: '官方粉專',
+        btn1Url: 'https://www.facebook.com/ZENGINCAFETEA',
+        btn2Label: '開箱食記',
+        btn2Url: 'https://margaret.tw/alishan-zengin/',
+        mapQuery: 'ZENGIN 然井茗露 × 阿里山霧很濃'
+      },
+      {
+        name: '旭日茶坊',
+        rating: '4.9★｜$1-200',
+        address: '嘉義縣竹崎鄉中和村石棹5之11號',
+        hours: '主要於週五至週日白天營業',
+        desc: '提供現烤烏龍茶／桂花卡士達雞蛋糕與 2026 冬季限定阿里山紅茶巴斯克（平日前往前請先確認營業狀態）。',
+        btn1Label: '線上菜單',
+        btn1Url: 'https://shop.ichefpos.com/store/U3HVn6sZ/ordering',
+        btn2Label: '2026 開箱食記',
+        btn2Url: 'https://woman.udn.com/woman/story/123162/9689597',
+        mapQuery: '旭日茶坊 石棹'
+      },
+      {
+        name: "Jinglong Cafe' 璟隆咖啡莊園",
+        rating: '4.2★｜$200-800',
+        address: '嘉義縣番路鄉公田村隙頂8-2號',
+        hours: '11:30–20:30 營業（週三、四公休，週二有營業）',
+        desc: '順路經過隙頂首選，烏龍巴斯克乳酪蛋糕與肉桂捲評價很好，二樓座位區可眺望茶園山景。',
+        btn1Label: '官方介紹',
+        btn1Url: 'https://www.ali-nsa.net/zh-tw/consume/detail/68',
+        btn2Label: '莊園開箱',
+        btn2Url: 'https://www.reshockcoffee.com/pages/jinglong-coffee-estate',
+        mapQuery: '璟隆咖啡莊園 隙頂'
+      }
+    ];
+
+    function getFallbackDb() {
+      try {
+        return JSON.parse(document.getElementById('fallback-db').textContent);
+      } catch (_) {
+        return { Trips_Index: [], Alishan_202701: [], Alishan_Spots_Elevation: [], Alishan_Checklist: [] };
+      }
+    }
+
+    function loadCachedDb() {
+      const fb = getFallbackDb();
+      try {
+        const raw = localStorage.getItem(DB_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.Alishan_202701) && parsed.Alishan_202701.length) {
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return fb;
+    }
+
+    let db = loadCachedDb();
+    let currentDay = 'Day 1';
+    let currentPreviewId = null;
+    let tipTimer = null;
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateStatusDot(isLive) {
+      try {
+        const dot = document.getElementById('status-dot');
+        const btn = document.getElementById('status-dot-btn');
+        const tip = document.getElementById('sync-tooltip');
+        const ts = localStorage.getItem(SYNC_TS_KEY);
+        if (isLive && navigator.onLine) {
+          dot.className = 'block w-1.5 h-1.5 rounded-full bg-emerald-400';
+          const msg = ts ? `雲端即時模式 · 更新於 ${ts}` : '雲端即時模式';
+          btn.title = msg;
+          tip.textContent = msg;
+        } else {
+          dot.className = 'block w-1.5 h-1.5 rounded-full bg-amber-400';
+          const msg = ts ? `離線快取模式 · 最後同步 ${ts}` : '離線快取模式';
+          btn.title = msg;
+          tip.textContent = msg;
+        }
+      } catch (_) {}
+    }
+
+    function toggleSyncTip() {
+      const tip = document.getElementById('sync-tooltip');
+      tip.classList.toggle('hidden');
+      clearTimeout(tipTimer);
+      if (!tip.classList.contains('hidden')) {
+        tipTimer = setTimeout(() => tip.classList.add('hidden'), 2600);
+      }
+    }
+
+    function copyLineReminder() {
+      const msg = [
+        '【2027/01/19–01/20 阿里山英迪格兩日慢活體驗】',
+        '',
+        '📱 離線互動手冊：https://lyfcbo.github.io/travel-hub/alishan-indigo-202701/',
+        '',
+        '⏰ 關鍵提醒：',
+        '• 12/20 線上搶訂英迪格手作＆導覽（TableCheck）',
+        '• 1/19 08:00 台南仁德交流道準時出發',
+        '• 必帶：防風羽絨＋毛帽（06:00 觀星台）、泳衣＋泳帽（頂樓溫水泳池）'
+      ].join('\n');
+      const label = document.getElementById('copy-line-label');
+      const done = () => {
+        label.textContent = '✓ 已複製';
+        setTimeout(() => { label.textContent = '📋 複製提醒'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(done).catch(() => {});
+      }
+    }
+
+    // ==================== Google Sheets Sync ====================
+    function parseGvizJson(text) {
+      const m = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
+      if (!m) throw new Error('Invalid gviz');
+      const table = JSON.parse(m[1]).table;
+      const cols = table.cols.map((c) => c.label || c.id);
+      return (table.rows || []).map((r) => {
+        const obj = {};
+        cols.forEach((col, i) => {
+          const cell = r.c && r.c[i];
+          let val = '';
+          if (cell) {
+            val = cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '');
+          }
+          obj[col] = String(val).trim();
+        });
+        return obj;
+      });
+    }
+
+    async function syncAllSheets() {
+      if (!navigator.onLine) {
+        updateStatusDot(false);
+        return;
+      }
+      const sheets = ['Alishan_202701', 'Alishan_Spots_Elevation', 'Alishan_Checklist'];
+      try {
+        const results = await Promise.all(sheets.map(async (s) => {
+          const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${s}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP');
+          return [s, parseGvizJson(await res.text())];
+        }));
+        const nextDb = { ...db };
+        results.forEach(([k, rows]) => {
+          if (rows && rows.length) nextDb[k] = rows;
+        });
+        db = nextDb;
+        localStorage.setItem(DB_CACHE_KEY, JSON.stringify(db));
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        localStorage.setItem(SYNC_TS_KEY, `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`);
+        renderTimeline();
+        updateStatusDot(true);
+      } catch (_) {
+        updateStatusDot(false);
+      }
+    }
+
+    // ==================== 3-Hour Weather SVG Chart + 6-Col Humidity Grid ====================
+    const BASELINE_BY_DAY = {
+      'Day 1': {
+        sunrise: '07:06',
+        sunset: '17:34',
+        points: [
+          { hour: '06:00', temp: 6, humidity: 86, icon: '🌫️' },
+          { hour: '09:00', temp: 11, humidity: 75, icon: '⛅' },
+          { hour: '12:00', temp: 16, humidity: 64, icon: '☀️' },
+          { hour: '15:00', temp: 14, humidity: 72, icon: '⛅' },
+          { hour: '18:00', temp: 10, humidity: 82, icon: '🌙' },
+          { hour: '21:00', temp: 8, humidity: 88, icon: '🌙' }
+        ]
+      },
+      'Day 2': {
+        sunrise: '07:06',
+        sunset: '17:35',
+        points: [
+          { hour: '06:00', temp: 6, humidity: 85, icon: '🌫️' },
+          { hour: '09:00', temp: 11, humidity: 74, icon: '⛅' },
+          { hour: '12:00', temp: 16, humidity: 62, icon: '☀️' },
+          { hour: '15:00', temp: 15, humidity: 70, icon: '⛅' },
+          { hour: '18:00', temp: 10, humidity: 80, icon: '🌙' },
+          { hour: '21:00', temp: 8, humidity: 86, icon: '🌙' }
+        ]
+      }
+    };
     let weatherByDay = JSON.parse(JSON.stringify(BASELINE_BY_DAY));
     let weatherNoteText = '出發前 16 天自動切換為 Open-Meteo 逐日即時預報（目前顯示 1 月巃頭氣候基準）';
 
@@ -809,53 +1014,53 @@
     }
 
     function renderHourlyWeatherForCurrentDay() {
-      document.getElementById('weather-note').textContent = weatherNoteText;
-      const dayData = weatherByDay[currentDay] || BASELINE_BY_DAY['Day 1'];
-      const points = dayData.points || [];
-      document.getElementById('sun-times').textContent = `🌅 日出 ${dayData.sunrise || '07:06'} · 🌇 日落 ${dayData.sunset || '17:34'}`;
+      try {
+        document.getElementById('weather-note').textContent = weatherNoteText;
+        const dayData = weatherByDay[currentDay] || BASELINE_BY_DAY['Day 1'];
+        const points = dayData.points || [];
+        document.getElementById('sun-times').textContent = `🌅 日出 ${dayData.sunrise || '07:06'} · 🌇 日落 ${dayData.sunset || '17:34'}`;
 
-      // Draw smooth SVG temperature line chart aligned to 6 columns
-      const svg = document.getElementById('hourly-svg');
-      const W = 360, H = 96, padX = 28, padTop = 26, padBot = 14;
-      const temps = points.map((p) => p.temp);
-      const minT = Math.min(...temps) - 2;
-      const maxT = Math.max(...temps) + 2;
-      const spanT = Math.max(maxT - minT, 4);
+        const svg = document.getElementById('hourly-svg');
+        const W = 360, H = 96, padX = 28, padTop = 26, padBot = 14;
+        const temps = points.map((p) => p.temp);
+        const minT = Math.min(...temps) - 2;
+        const maxT = Math.max(...temps) + 2;
+        const spanT = Math.max(maxT - minT, 4);
 
-      const coords = points.map((p, idx) => {
-        const x = padX + (idx * (W - padX * 2)) / Math.max(points.length - 1, 1);
-        const y = padTop + ((maxT - p.temp) / spanT) * (H - padTop - padBot);
-        return { x, y, ...p };
-      });
-      const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-      const area = `${coords[0].x.toFixed(1)},${H - padBot} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${H - padBot}`;
+        const coords = points.map((p, idx) => {
+          const x = padX + (idx * (W - padX * 2)) / Math.max(points.length - 1, 1);
+          const y = padTop + ((maxT - p.temp) / spanT) * (H - padTop - padBot);
+          return { x, y, ...p };
+        });
+        const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+        const area = `${coords[0].x.toFixed(1)},${H - padBot} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${H - padBot}`;
 
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#C5A059" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="#C5A059" stop-opacity="0.02"/>
-          </linearGradient>
-        </defs>
-        <polygon points="${area}" fill="url(#tempGrad)" />
-        <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        ${coords.map((c) => `
-          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
-          <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="11" font-weight="bold">${Math.round(c.temp)}°</text>
-        `).join('')}
-      `;
-
-      // 6 equal-width columns below SVG: Time -> Icon -> Humidity % (no duplicate temp)
-      document.getElementById('hourly-pills').innerHTML = points.map((p) => {
-        const icon = p.icon || pickWeatherIcon(p.hour, p.humidity);
-        return `
-          <div class="rounded-xl bg-[#F7F5F0] border border-stone-200 py-2 px-1 flex flex-col justify-between items-center text-center h-[74px]">
-            <span class="text-[10px] font-bold text-stone-500 leading-none">${p.hour}</span>
-            <span class="text-base leading-none" aria-hidden="true">${icon}</span>
-            <span class="text-[10px] font-bold text-[#8C6239] leading-none">💧${Math.round(p.humidity)}%</span>
-          </div>
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#C5A059" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#C5A059" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <polygon points="${area}" fill="url(#tempGrad)" />
+          <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          ${coords.map((c) => `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
+            <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="11" font-weight="bold">${Math.round(c.temp)}°</text>
+          `).join('')}
         `;
-      }).join('');
+
+        document.getElementById('hourly-pills').innerHTML = points.map((p) => {
+          const icon = p.icon || pickWeatherIcon(p.hour, p.humidity);
+          return `
+            <div class="rounded-xl bg-[#F7F5F0] border border-stone-200 py-2 px-1 flex flex-col justify-between items-center text-center h-[74px]">
+              <span class="text-[10px] font-bold text-stone-500 leading-none">${p.hour}</span>
+              <span class="text-base leading-none" aria-hidden="true">${icon}</span>
+              <span class="text-[10px] font-bold text-[#8C6239] leading-none">💧${Math.round(p.humidity)}%</span>
+            </div>
+          `;
+        }).join('');
+      } catch (_) {}
     }
 
     function dualMapButtonsHtml(query, compact) {
@@ -933,16 +1138,8 @@
         const fmtSun = (iso, fallback) => (iso && iso.includes('T') ? iso.split('T')[1].slice(0, 5) : fallback);
         if (d1.length >= 6 && d2.length >= 6) {
           weatherByDay = {
-            'Day 1': {
-              sunrise: fmtSun(d && d.sunrise && d.sunrise[0], '07:06'),
-              sunset: fmtSun(d && d.sunset && d.sunset[0], '17:34'),
-              points: d1
-            },
-            'Day 2': {
-              sunrise: fmtSun(d && d.sunrise && d.sunrise[1], '07:06'),
-              sunset: fmtSun(d && d.sunset && d.sunset[1], '17:35'),
-              points: d2
-            }
+            'Day 1': { sunrise: fmtSun(d && d.sunrise && d.sunrise[0], '07:06'), sunset: fmtSun(d && d.sunset && d.sunset[0], '17:34'), points: d1 },
+            'Day 2': { sunrise: fmtSun(d && d.sunrise && d.sunrise[1], '07:06'), sunset: fmtSun(d && d.sunset && d.sunset[1], '17:35'), points: d2 }
           };
           weatherNoteText = 'Open-Meteo 巃頭即時逐時預報（氣溫＋相對濕度＋日出日落）';
           localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ byDay: weatherByDay, note: weatherNoteText }));
@@ -950,10 +1147,8 @@
         }
       } catch (_) {}
     }
-    fetchHourlyWeather();
-    renderDayRouteStrip();
 
-    // ==================== Timeline Stage (Day 1 / Day 2, No Participants) ====================
+    // ==================== Timeline Stage (Event Delegation via data-*) ====================
     function switchDay(dayPrefix) {
       currentDay = dayPrefix;
       const b1 = document.getElementById('btn-day-1');
@@ -972,89 +1167,87 @@
     }
 
     function renderTimeline() {
-      const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(currentDay));
-      const groups = [];
-      const map = new Map();
-      rows.forEach((r, idx) => {
-        const key = r.time_slot || `slot-${idx}`;
-        if (!map.has(key)) {
-          const g = { time_slot: key, items: [] };
-          map.set(key, g);
-          groups.push(g);
-        }
-        map.get(key).items.push({ ...r, _idx: idx });
-      });
+      try {
+        const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(currentDay));
+        const groups = [];
+        const map = new Map();
+        rows.forEach((r, idx) => {
+          const key = r.time_slot || `slot-${idx}`;
+          if (!map.has(key)) {
+            const g = { time_slot: key, items: [] };
+            map.set(key, g);
+            groups.push(g);
+          }
+          map.get(key).items.push({ ...r, _idx: idx });
+        });
 
-      const stage = document.getElementById('timeline-stage');
-      stage.innerHTML = groups.map((g) => {
-        const isMulti = g.items.length > 1;
-        if (!isMulti) {
-          const item = g.items[0];
-          const core = isHotelCore(item.category);
-          return `
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full ${core ? 'bg-[#1E352F]' : 'bg-[#8C6239]'}"></span>
-                <span class="text-xs font-extrabold tracking-wide ${core ? 'text-[#1E352F]' : 'text-[#8C6239]'}">${g.time_slot}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${core ? 'bg-[#1E352F] text-[#F7F5F0]' : 'bg-stone-200 text-stone-700'}">${item.category}</span>
-              </div>
-              <button type="button" onclick="openActivityDetail('${currentDay}', ${item._idx})"
-                      class="w-full text-left rounded-2xl p-4 border transition active:scale-[0.99] ${
-                        core
-                          ? 'bg-[#1E352F] text-[#F7F5F0] border-[#1E352F] shadow-md'
-                          : 'bg-white text-stone-800 border-stone-200 shadow-sm hover:border-[#C5A059]'
-                      }">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-editorial text-base font-bold leading-snug">${item.title}</h3>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                    core ? 'bg-[#C5A059] text-[#1E352F]' : 'bg-[#F7F5F0] text-[#8C6239] border border-stone-200'
-                  }">${item.reservation_rule || '查看'}</span>
+        const stage = document.getElementById('timeline-stage');
+        stage.innerHTML = groups.map((g) => {
+          if (g.items.length === 1) {
+            const item = g.items[0];
+            const core = isHotelCore(item.category);
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${core ? 'bg-[#1E352F]' : 'bg-[#8C6239]'}"></span>
+                  <span class="text-xs font-extrabold tracking-wide ${core ? 'text-[#1E352F]' : 'text-[#8C6239]'}">${escHtml(g.time_slot)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${core ? 'bg-[#1E352F] text-[#F7F5F0]' : 'bg-stone-200 text-stone-700'}">${escHtml(item.category)}</span>
                 </div>
-                <p class="text-xs mt-1.5 line-clamp-2 ${core ? 'text-stone-200' : 'text-stone-600'}">${item.description}</p>
-                <div class="mt-2.5 flex items-center justify-between text-[11px] ${core ? 'text-[#C5A059]' : 'text-stone-500'}">
-                  <span class="truncate">${item.distance_from_indigo || ''}</span>
-                  <span class="font-bold shrink-0">點擊查看詳情 →</span>
-                </div>
-              </button>
-            </div>
-          `;
-        }
-
-        // Multi-option horizontal snap cards
-        return `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#C5A059]"></span>
-                <span class="text-xs font-extrabold tracking-wide text-[#8C6239]">${g.time_slot}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200">${g.items[0].category}</span>
-              </div>
-              <span class="text-[10px] text-stone-500 font-medium">左右滑動選擇 (${g.items.length} 備案) →</span>
-            </div>
-            <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
-              ${g.items.map((item) => `
-                <button type="button" onclick="openActivityDetail('${currentDay}', ${item._idx})"
-                        class="snap-start shrink-0 w-[78%] sm:w-[62%] text-left bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-[#C5A059] p-3.5 flex flex-col justify-between transition active:scale-[0.98]">
-                  <div>
-                    <div class="flex items-center justify-between gap-1.5">
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] border border-stone-200 truncate">${item.distance_from_indigo || '順路備案'}</span>
-                      <span class="text-[10px] font-bold text-[#1E352F] shrink-0">${item.reservation_rule ? item.reservation_rule.split('（')[0] : ''}</span>
-                    </div>
-                    <h3 class="font-editorial text-sm font-bold text-[#1E352F] mt-2 leading-snug">${item.title}</h3>
-                    <p class="text-xs text-stone-600 mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                <button type="button" data-open-detail="1" data-idx="${item._idx}"
+                        class="w-full text-left rounded-2xl p-4 border transition active:scale-[0.99] ${
+                          core ? 'bg-[#1E352F] text-[#F7F5F0] border-[#1E352F] shadow-md' : 'bg-white text-stone-800 border-stone-200 shadow-sm hover:border-[#C5A059]'
+                        }">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-editorial text-base font-bold leading-snug">${escHtml(item.title)}</h3>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      core ? 'bg-[#C5A059] text-[#1E352F]' : 'bg-[#F7F5F0] text-[#8C6239] border border-stone-200'
+                    }">${escHtml(item.reservation_rule || '查看')}</span>
                   </div>
-                  <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-end text-[11px]">
-                    <span class="font-bold text-[#8C6239]">查看詳情與導航 →</span>
+                  <p class="text-xs mt-1.5 line-clamp-2 ${core ? 'text-stone-200' : 'text-stone-600'}">${escHtml(item.description)}</p>
+                  <div class="mt-2.5 flex items-center justify-between text-[11px] ${core ? 'text-[#C5A059]' : 'text-stone-500'}">
+                    <span class="truncate">${escHtml(item.distance_from_indigo || '')}</span>
+                    <span class="font-bold shrink-0">點擊查看詳情 →</span>
                   </div>
                 </button>
-              `).join('')}
+              </div>
+            `;
+          }
+
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#C5A059]"></span>
+                  <span class="text-xs font-extrabold tracking-wide text-[#8C6239]">${escHtml(g.time_slot)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200">${escHtml(g.items[0].category)}</span>
+                </div>
+                <span class="text-[10px] text-stone-500 font-medium">左右滑動選擇 (${g.items.length} 備案) →</span>
+              </div>
+              <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+                ${g.items.map((item) => `
+                  <button type="button" data-open-detail="1" data-idx="${item._idx}"
+                          class="snap-start shrink-0 w-[78%] sm:w-[62%] text-left bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-[#C5A059] p-3.5 flex flex-col justify-between transition active:scale-[0.98]">
+                    <div>
+                      <div class="flex items-center justify-between gap-1.5">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] border border-stone-200 truncate">${escHtml(item.distance_from_indigo || '順路備案')}</span>
+                        <span class="text-[10px] font-bold text-[#1E352F] shrink-0">${escHtml(item.reservation_rule ? item.reservation_rule.split('（')[0] : '')}</span>
+                      </div>
+                      <h3 class="font-editorial text-sm font-bold text-[#1E352F] mt-2 leading-snug">${escHtml(item.title)}</h3>
+                      <p class="text-xs text-stone-600 mt-1 line-clamp-2 leading-relaxed">${escHtml(item.description)}</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-end text-[11px]">
+                      <span class="font-bold text-[#8C6239]">查看詳情與導航 →</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      } catch (_) {}
     }
 
-    // ==================== Bottom Sheet Modal & Dessert Sub-cards ====================
+    // ==================== Bottom Sheet & Dessert Sub-cards ====================
     const sheetDialog = document.getElementById('sheet-dialog');
     function openSheet(title, html) {
       document.getElementById('sheet-title').textContent = title;
@@ -1066,30 +1259,27 @@
     function closeSheet() {
       sheetDialog.close();
     }
-    sheetDialog.addEventListener('click', (e) => {
-      if (e.target === sheetDialog) closeSheet();
-    });
 
     function renderDessertSubCard(s) {
       return `
         <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2 shadow-sm">
           <div class="flex items-start justify-between gap-2">
-            <h4 class="font-editorial text-sm font-bold text-[#1E352F]">${s.name}</h4>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200 shrink-0">${s.rating}</span>
+            <h4 class="font-editorial text-sm font-bold text-[#1E352F]">${escHtml(s.name)}</h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200 shrink-0">${escHtml(s.rating)}</span>
           </div>
           <div class="text-[11px] text-stone-600 space-y-0.5">
-            <div>📍 ${s.address}</div>
-            <div>🕒 ${s.hours}</div>
+            <div>📍 ${escHtml(s.address)}</div>
+            <div>🕒 ${escHtml(s.hours)}</div>
           </div>
-          <p class="text-xs text-stone-700 leading-relaxed">${s.desc}</p>
+          <p class="text-xs text-stone-700 leading-relaxed">${escHtml(s.desc)}</p>
           <div class="grid grid-cols-2 gap-1.5 pt-1">
             <a href="${s.btn1Url}" target="_blank" rel="noopener noreferrer"
                class="flex items-center justify-center py-2 px-1.5 rounded-xl bg-[#1E352F] text-white text-[11px] font-bold text-center">
-              ${s.btn1Label} ↗
+              ${escHtml(s.btn1Label)} ↗
             </a>
             <a href="${s.btn2Url}" target="_blank" rel="noopener noreferrer"
                class="flex items-center justify-center py-2 px-1.5 rounded-xl bg-[#8C6239] text-white text-[11px] font-bold text-center">
-              ${s.btn2Label} ↗
+              ${escHtml(s.btn2Label)} ↗
             </a>
             ${dualMapButtonsHtml(s.mapQuery, true)}
           </div>
@@ -1097,19 +1287,17 @@
       `;
     }
 
-    function openActivityDetail(dayPrefix, idx) {
-      const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(dayPrefix));
+    function openActivityDetail(idx) {
+      const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(currentDay));
       const item = rows[idx];
       if (!item) return;
 
       const isCakeBundle = (item.title || '').includes('買蛋糕') || (item.category || '').includes('慶生順路採買');
       const matchedShop = DESSERT_SHOPS.find((s) =>
-        (item.title || '').includes(s.name.split(' ')[0]) || (item.title || '').includes('然井') || (item.title || '').includes('璟隆')
-          ? s.name.includes('璟隆') && (item.title || '').includes('璟隆') ||
-            s.name.includes('然井') && (item.title || '').includes('然井') ||
-            s.name.includes('旭日') && (item.title || '').includes('旭日') ||
-            s.name.includes('鵝子') && (item.title || '').includes('鵝子')
-          : false
+        (s.name.includes('璟隆') && (item.title || '').includes('璟隆')) ||
+        (s.name.includes('然井') && (item.title || '').includes('然井')) ||
+        (s.name.includes('旭日') && (item.title || '').includes('旭日')) ||
+        (s.name.includes('鵝子') && (item.title || '').includes('鵝子'))
       );
 
       let extraHtml = '';
@@ -1132,14 +1320,14 @@
       openSheet(item.title, `
         <div class="space-y-3 text-xs">
           <div class="flex flex-wrap gap-1.5">
-            <span class="px-2.5 py-1 rounded-full bg-[#1E352F] text-white font-bold">${item.time_slot}</span>
-            <span class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[#8C6239] font-bold">${item.category}</span>
-            ${item.reservation_rule ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold">${item.reservation_rule}</span>` : ''}
+            <span class="px-2.5 py-1 rounded-full bg-[#1E352F] text-white font-bold">${escHtml(item.time_slot)}</span>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[#8C6239] font-bold">${escHtml(item.category)}</span>
+            ${item.reservation_rule ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold">${escHtml(item.reservation_rule)}</span>` : ''}
           </div>
           <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2 leading-relaxed text-stone-700">
-            <p class="text-sm text-stone-800">${item.description}</p>
+            <p class="text-sm text-stone-800">${escHtml(item.description)}</p>
             <div class="pt-2 border-t border-stone-100 text-xs">
-              <div><strong class="text-[#1E352F]">🚗 距酒店／車程：</strong>${item.distance_from_indigo || '—'}</div>
+              <div><strong class="text-[#1E352F]">🚗 距酒店／車程：</strong>${escHtml(item.distance_from_indigo || '—')}</div>
             </div>
           </div>
           ${extraHtml}
@@ -1181,11 +1369,11 @@
         const listHtml = spots.map((s) => `
           <div class="bg-white rounded-xl border border-stone-200 p-3 text-xs space-y-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-[#1E352F]">${s.order_no}. ${s.waypoint_name}</span>
-              <span class="px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] font-bold">${s.elevation_m}</span>
+              <span class="font-bold text-[#1E352F]">${escHtml(s.order_no)}. ${escHtml(s.waypoint_name)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] font-bold">${escHtml(s.elevation_m)}</span>
             </div>
-            <div class="text-stone-600">${s.zone} · ${s.highlight_type}</div>
-            ${s.safety_note ? `<div class="text-amber-800 bg-amber-50 rounded-lg px-2 py-1">⚠️ ${s.safety_note}</div>` : ''}
+            <div class="text-stone-600">${escHtml(s.zone)} · ${escHtml(s.highlight_type)}</div>
+            ${s.safety_note ? `<div class="text-amber-800 bg-amber-50 rounded-lg px-2 py-1">⚠️ ${escHtml(s.safety_note)}</div>` : ''}
           </div>
         `).join('');
         openSheet('⛰️ 沿線地勢海拔圖與行車安全', `${svgHtml}<div class="space-y-2">${listHtml}</div>`);
@@ -1199,7 +1387,7 @@
         let indigoAdded = false;
         const uniqueLinks = [];
         rawLinks.forEach((r) => {
-          const isIndigo = /英迪格|inalishan\.com\.tw|tablecheck\.com/.test(r.title + r.official_url);
+          const isIndigo = /英迪格|inalishan\.com\.tw|tablecheck\.com/.test((r.title || '') + (r.official_url || ''));
           if (isIndigo) {
             if (indigoAdded) return;
             indigoAdded = true;
@@ -1214,13 +1402,13 @@
 
         const spotsHtml = spots.map((s) => `
           <div class="bg-white rounded-xl border border-stone-200 p-3 text-xs space-y-1">
-            <div class="font-bold text-[#1E352F]">📷 ${s.waypoint_name}（${s.elevation_m}）</div>
-            <p class="text-stone-700 leading-relaxed">${s.photo_guide}</p>
+            <div class="font-bold text-[#1E352F]">📷 ${escHtml(s.waypoint_name)}（${escHtml(s.elevation_m)}）</div>
+            <p class="text-stone-700 leading-relaxed">${escHtml(s.photo_guide)}</p>
           </div>
         `).join('');
         const linksHtml = uniqueLinks.map((r) => `
           <div class="bg-white rounded-xl border border-stone-200 p-2.5 text-xs flex items-center justify-between gap-2">
-            <span class="font-bold text-stone-800 truncate">${r.title}</span>
+            <span class="font-bold text-stone-800 truncate">${escHtml(r.title)}</span>
             <a href="${r.official_url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#1E352F] text-white font-bold shrink-0">官網 ↗</a>
           </div>
         `).join('');
@@ -1232,16 +1420,11 @@
         `);
       }
 
-      if (type === 'check') {
-        renderChecklistSheet();
-      }
-
-      if (type === 'vault') {
-        renderVaultSheet();
-      }
+      if (type === 'check') renderChecklistSheet();
+      if (type === 'vault') renderVaultSheet();
     }
 
-    // ==================== Checklist Sheet (16-item Categorized Accordion) ====================
+    // ==================== Checklist Sheet (24-item Categorized Accordion) ====================
     function loadCheckState() {
       try { return JSON.parse(localStorage.getItem(CHECKLIST_STATE_KEY) || '{}'); }
       catch (_) { return {}; }
@@ -1256,7 +1439,7 @@
         return `
           <details ${idx === 0 ? 'open' : ''} class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
             <summary class="flex items-center justify-between gap-2 px-3.5 py-3 text-xs font-extrabold text-[#1E352F]">
-              <span>${cat}</span>
+              <span>${escHtml(cat)}</span>
               <span class="flex items-center gap-2 shrink-0">
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">${doneCount}/${items.length}</span>
                 <span class="chev text-stone-400 text-base leading-none">⌄</span>
@@ -1268,12 +1451,12 @@
                 const checked = Boolean(state[key]);
                 return `
                   <label class="check-item flex items-start gap-2.5 cursor-pointer text-xs">
-                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckItem('${key.replace(/'/g, "\\'")}', this.checked)"
+                    <input type="checkbox" data-check-key="${escHtml(key)}" ${checked ? 'checked' : ''}
                            class="mt-0.5 w-4 h-4 accent-[#1E352F] shrink-0" />
                     <span class="leading-snug">
-                      <strong class="text-stone-900">${it.item_name}</strong>
-                      ${it.due_or_note ? `<div class="text-[11px] text-stone-500 mt-0.5">${it.due_or_note}</div>` : ''}
-                      ${it.owner ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">${it.owner}</span>` : ''}
+                      <strong class="text-stone-900">${escHtml(it.item_name)}</strong>
+                      ${it.due_or_note ? `<div class="text-[11px] text-stone-500 mt-0.5">${escHtml(it.due_or_note)}</div>` : ''}
+                      ${it.owner ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">${escHtml(it.owner)}</span>` : ''}
                     </span>
                   </label>
                 `;
@@ -1282,21 +1465,12 @@
           </details>
         `;
       }).join('');
-      openSheet('✅ 搶位倒數與冬季山區行李（${rows.length} 項）', `
+      openSheet(`✅ 搶位倒數與冬季山區行李（${rows.length} 項）`, `
         ${html}
-        <button type="button" onclick="resetCheckState()" class="w-full py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold">
+        <button type="button" data-reset-check="1" class="w-full py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold">
           重置所有勾選狀態
         </button>
       `);
-    }
-    function toggleCheckItem(key, val) {
-      const s = loadCheckState();
-      s[key] = val;
-      try { localStorage.setItem(CHECKLIST_STATE_KEY, JSON.stringify(s)); } catch (_) {}
-    }
-    function resetCheckState() {
-      try { localStorage.setItem(CHECKLIST_STATE_KEY, '{}'); } catch (_) {}
-      renderChecklistSheet();
     }
 
     // ==================== Local Ticket Vault Sheet ====================
@@ -1318,16 +1492,11 @@
           img.onload = () => {
             const maxW = 1000;
             let { width, height } = img;
-            if (width > maxW) {
-              height = Math.round((height * maxW) / width);
-              width = maxW;
-            }
+            if (width > maxW) { height = Math.round((height * maxW) / width); width = maxW; }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = width; canvas.height = height;
             const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', 0.75));
           };
@@ -1348,15 +1517,15 @@
         </select>
         <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#1E352F] text-white text-xs font-bold cursor-pointer">
           <span>＋ 上傳憑證截圖（支援多張）</span>
-          <input id="vault-file" type="file" accept="image/*" multiple class="sr-only" onchange="handleVaultUpload(this)" />
+          <input id="vault-file" type="file" accept="image/*" multiple class="sr-only" />
         </label>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           ${list.map((it) => `
-            <button type="button" onclick="openQrZoom('${it.id}')" class="bg-white rounded-xl border border-stone-200 overflow-hidden text-left shadow-sm">
-              <img src="${it.dataUrl}" alt="${it.name}" class="w-full h-24 object-cover bg-stone-100" />
+            <button type="button" data-zoom-qr="${escHtml(it.id)}" class="bg-white rounded-xl border border-stone-200 overflow-hidden text-left shadow-sm">
+              <img src="${it.dataUrl}" alt="${escHtml(it.name)}" class="w-full h-24 object-cover bg-stone-100" />
               <div class="p-1.5">
-                <div class="text-[10px] font-bold text-[#8C6239] truncate">${it.category}</div>
-                <div class="text-[11px] font-semibold text-stone-800 truncate">${it.name}</div>
+                <div class="text-[10px] font-bold text-[#8C6239] truncate">${escHtml(it.category)}</div>
+                <div class="text-[11px] font-semibold text-stone-800 truncate">${escHtml(it.name)}</div>
               </div>
             </button>
           `).join('')}
@@ -1364,46 +1533,90 @@
         ${list.length ? '' : '<p class="text-xs text-center text-stone-500 py-3">尚未存入任何憑證截圖。</p>'}
       `);
     }
-    async function handleVaultUpload(input) {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-      const cat = document.getElementById('vault-cat').value;
-      const list = loadVault();
-      for (const f of files) {
-        try {
-          const dataUrl = await compressImage(f);
-          list.push({
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            category: cat,
-            name: f.name.replace(/\.[^.]+$/, '') || cat,
-            dataUrl
-          });
-        } catch (_) {}
+
+    // ==================== Centralized Event Delegation ====================
+    document.addEventListener('click', (e) => {
+      const detailBtn = e.target.closest('[data-open-detail]');
+      if (detailBtn) {
+        openActivityDetail(Number(detailBtn.dataset.idx));
+        return;
       }
-      if (saveVault(list)) renderVaultSheet();
-    }
-    function openQrZoom(id) {
-      const it = loadVault().find((x) => x.id === id);
-      if (!it) return;
-      currentPreviewId = id;
-      document.getElementById('qr-dialog-cat').textContent = it.category;
-      document.getElementById('qr-dialog-title').textContent = it.name;
-      document.getElementById('qr-dialog-img').src = it.dataUrl;
-      document.getElementById('qr-dialog').showModal();
-    }
+      const dayBtn = e.target.closest('[data-switch-day]');
+      if (dayBtn) {
+        switchDay(dayBtn.dataset.switchDay);
+        return;
+      }
+      const dockBtn = e.target.closest('[data-dock]');
+      if (dockBtn) {
+        openDock(dockBtn.dataset.dock);
+        return;
+      }
+      const zoomBtn = e.target.closest('[data-zoom-qr]');
+      if (zoomBtn) {
+        const it = loadVault().find((x) => x.id === zoomBtn.dataset.zoomQr);
+        if (!it) return;
+        currentPreviewId = it.id;
+        document.getElementById('qr-dialog-cat').textContent = it.category;
+        document.getElementById('qr-dialog-title').textContent = it.name;
+        document.getElementById('qr-dialog-img').src = it.dataUrl;
+        document.getElementById('qr-dialog').showModal();
+        return;
+      }
+      if (e.target.closest('[data-reset-check]')) {
+        try { localStorage.setItem(CHECKLIST_STATE_KEY, '{}'); } catch (_) {}
+        renderChecklistSheet();
+      }
+    });
+
+    document.addEventListener('change', async (e) => {
+      const cb = e.target.closest('[data-check-key]');
+      if (cb) {
+        const s = loadCheckState();
+        s[cb.dataset.checkKey] = cb.checked;
+        try { localStorage.setItem(CHECKLIST_STATE_KEY, JSON.stringify(s)); } catch (_) {}
+        return;
+      }
+      if (e.target && e.target.id === 'vault-file') {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const cat = document.getElementById('vault-cat').value;
+        const list = loadVault();
+        for (const f of files) {
+          try {
+            list.push({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              category: cat,
+              name: f.name.replace(/\.[^.]+$/, '') || cat,
+              dataUrl: await compressImage(f)
+            });
+          } catch (_) {}
+        }
+        if (saveVault(list)) renderVaultSheet();
+      }
+    });
+
+    document.getElementById('status-dot-btn').addEventListener('click', toggleSyncTip);
+    document.getElementById('copy-line-btn').addEventListener('click', copyLineReminder);
+    document.getElementById('sheet-close-btn').addEventListener('click', closeSheet);
+    document.getElementById('qr-close-btn').addEventListener('click', () => document.getElementById('qr-dialog').close());
+    sheetDialog.addEventListener('click', (e) => { if (e.target === sheetDialog) closeSheet(); });
+    document.getElementById('qr-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
     document.getElementById('qr-delete-btn').addEventListener('click', () => {
       if (!currentPreviewId) return;
       saveVault(loadVault().filter((x) => x.id !== currentPreviewId));
       document.getElementById('qr-dialog').close();
       renderVaultSheet();
     });
-    document.getElementById('qr-dialog').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) e.currentTarget.close();
-    });
 
-    // Initial render
-    renderTimeline();
-    syncAllSheets(false);
+    window.addEventListener('online', () => { syncAllSheets(); fetchHourlyWeather(); });
+    window.addEventListener('offline', () => updateStatusDot(false));
+
+    // Initial Safe Render
+    try { updateStatusDot(navigator.onLine); } catch (_) {}
+    try { renderDayRouteStrip(); } catch (_) {}
+    try { renderTimeline(); } catch (_) {}
+    try { fetchHourlyWeather(); } catch (_) {}
+    try { syncAllSheets(); } catch (_) {}
   </script>
 </body>
 </html>

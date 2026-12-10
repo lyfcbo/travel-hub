@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travel-hub-v4';
+const CACHE_NAME = 'travel-hub-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
