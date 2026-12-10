@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E352F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>阿里山英迪格兩日慢活體驗｜2027/01/19–01/20</title>
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              moss: '#1E352F',
+              hinoki: '#8C6239',
+              cream: '#F7F5F0',
+              gold: '#C5A059'
+            },
+            fontFamily: {
+              serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+              sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1F2937;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .font-editorial {
+      font-family: "Noto Serif TC", Georgia, serif;
+    }
+    .bottom-dock {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    dialog.bottom-sheet:modal {
+      margin: auto auto 0 auto;
+      width: 100%;
+      max-width: 38rem;
+      max-height: 88dvh;
+      border: none;
+      padding: 0;
+      background: transparent;
+      overscroll-behavior: contain;
+      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    dialog.center-modal:modal {
+      overscroll-behavior: contain;
+      max-width: min(94vw, 34rem);
+      max-height: 90dvh;
+      margin: auto;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(30, 53, 47, 0.68);
+      backdrop-filter: blur(4px);
+    }
+    .check-item input:checked + span {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#C5A059]/30">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[#1E352F] text-[#F7F5F0] shadow-md">
+    <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="../" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0 transition">
+          ← 返回旅遊總覽
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-editorial text-sm sm:text-base font-bold truncate">阿里山英迪格兩日慢活</h1>
+          <p class="text-[10px] text-[#C5A059] truncate">2027/01/19–01/20｜峰・JUNG・隊長・Lily</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="syncAllSheets(true)" title="同步最新行程"
+                class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-[11px] font-bold">
+          <span id="sync-label">🔄 同步</span>
+        </button>
+        <button type="button" onclick="copyLineReminder()"
+                class="px-2.5 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold">
+          <span id="copy-line-label">📋 複製提醒</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-3.5 pt-4 space-y-4">
+
+    <!-- 頂部固定儀表板：逐時天氣折線圖 ＋ 搶位倒數 -->
+    <section class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold tracking-widest uppercase text-[#8C6239]">HOURLY WEATHER · 巃頭／隙頂</span>
+            <span id="net-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">連線中</span>
+          </div>
+          <p id="weather-note" class="text-[11px] text-stone-500 mt-0.5">載入逐時預報中…</p>
+        </div>
+        <div id="countdown-pill" class="text-right px-3 py-1.5 rounded-xl bg-[#1E352F]/8 border border-[#C5A059]/40 shrink-0">
+          <div class="text-[10px] font-bold text-[#8C6239]">12/20 搶位倒數</div>
+          <div id="countdown-days" class="font-editorial text-sm font-bold text-[#1E352F]">— 天</div>
+        </div>
+      </div>
+
+      <!-- Smooth SVG Hourly Temperature Line Chart -->
+      <div class="rounded-xl bg-[#F7F5F0] border border-stone-200/80 p-2.5">
+        <svg id="hourly-svg" viewBox="0 0 360 110" class="w-full h-auto" role="img" aria-label="阿里山巃頭逐時氣溫折線圖"></svg>
+      </div>
+
+      <!-- Horizontal Scrollable Hourly Pills -->
+      <div id="hourly-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Dynamic Onion Clothing & Special Reminders -->
+      <div class="pt-1 border-t border-stone-100 flex flex-wrap gap-1.5 text-[11px]">
+        <span class="px-2.5 py-1 rounded-full bg-[#1E352F] text-[#F7F5F0] font-bold">🧥 06:00 觀星台：防風羽絨＋毛帽</span>
+        <span class="px-2.5 py-1 rounded-full bg-[#8C6239]/15 text-[#8C6239] font-bold">🏊 頂樓溫水泳池：泳衣＋泳帽</span>
+        <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-semibold">👕 洋蔥式保暖・防滑鞋</span>
+      </div>
+    </section>
+
+    <!-- Day 1 / Day 2 Switcher -->
+    <div class="grid grid-cols-2 gap-2 bg-stone-200/70 p-1 rounded-2xl">
+      <button type="button" id="btn-day-1" onclick="switchDay('Day 1')"
+              class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-[#1E352F] text-[#F7F5F0] shadow-sm">
+        Day 1｜1/19（週二）
+      </button>
+      <button type="button" id="btn-day-2" onclick="switchDay('Day 2')"
+              class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:text-[#1E352F]">
+        Day 2｜1/20（週三）
+      </button>
+    </div>
+
+    <!-- 核心主舞台：雙日分段時間軸 ＋ 橫向備案滑動卡 -->
+    <section id="timeline-stage" class="space-y-4"></section>
+
+  </main>
+
+  <!-- Bottom Tool Dock (4 Boutique Drawers) -->
+  <nav aria-label="精品工具列" class="bottom-dock fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-stone-200 shadow-lg">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button type="button" onclick="openDock('elev')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+        <span class="text-lg leading-none">⛰️</span>
+        <span class="text-[10px] font-bold">地勢海拔圖</span>
+      </button>
+      <button type="button" onclick="openDock('photo')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+        <span class="text-lg leading-none">📸</span>
+        <span class="text-[10px] font-bold">拍照與開箱</span>
+      </button>
+      <button type="button" onclick="openDock('check')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+        <span class="text-lg leading-none">✅</span>
+        <span class="text-[10px] font-bold">搶位與行李</span>
+      </button>
+      <button type="button" onclick="openDock('vault')" class="flex flex-col items-center justify-center gap-0.5 text-[#1E352F] hover:bg-[#F7F5F0] transition">
+        <span class="text-lg leading-none">🔐</span>
+        <span class="text-[10px] font-bold">本機票券箱</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet Drawer (Used by Timeline Cards & 4 Bottom Dock Tools) -->
+  <dialog id="sheet-dialog" class="bottom-sheet" aria-labelledby="sheet-title">
+    <div class="bg-[#F7F5F0] rounded-t-3xl shadow-2xl border-t border-stone-300 flex flex-col max-h-[88dvh]">
+      <div id="sheet-header" class="px-4 pt-2.5 pb-3 bg-white rounded-t-3xl border-b border-stone-200 shrink-0">
+        <div class="w-10 h-1 bg-stone-300 rounded-full mx-auto mb-2.5"></div>
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="sheet-title" class="font-editorial text-base font-bold text-[#1E352F] truncate">詳細資訊</h2>
+          <button type="button" onclick="closeSheet()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-stone-100 text-stone-700 shrink-0">
+            ✕ 關閉
+          </button>
+        </div>
+      </div>
+      <div id="sheet-body" class="p-4 overflow-y-auto overscroll-contain space-y-3 pb-8"></div>
+    </div>
+  </dialog>
+
+  <!-- QR / Ticket Zoom Lightbox -->
+  <dialog id="qr-dialog" class="center-modal" aria-labelledby="qr-dialog-title">
+    <div class="bg-white rounded-2xl overflow-hidden shadow-2xl w-[92vw] max-w-md flex flex-col">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-stone-200 bg-[#F7F5F0]">
+        <div class="min-w-0">
+          <span id="qr-dialog-cat" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1E352F] text-white mb-0.5">分類</span>
+          <h3 id="qr-dialog-title" class="text-sm font-bold text-[#1E352F] truncate">憑證截圖</h3>
+        </div>
+        <button type="button" onclick="document.getElementById('qr-dialog').close()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 shrink-0">
+          關閉 ✕
+        </button>
+      </div>
+      <div class="p-3 bg-white flex items-center justify-center max-h-[64dvh] overflow-auto">
+        <img id="qr-dialog-img" src="" alt="票券或訂房確認信截圖" class="max-w-full max-h-[58dvh] object-contain rounded-lg" />
+      </div>
+      <div class="px-4 py-2.5 bg-[#F7F5F0] border-t border-stone-200 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-stone-600">💡 調亮螢幕方便掃描或核對</span>
+        <button type="button" id="qr-delete-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200">
+          刪除此張
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../sw.js').catch(() => {});
+      });
+    }
+
+    const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
+    const DB_CACHE_KEY = 'alishan_indigo_db_v1';
+    const CHECKLIST_STATE_KEY = 'alishan_indigo_check_state_v1';
+    const VAULT_STORAGE_KEY = 'alishan_indigo_vault_v1';
+    const WEATHER_CACHE_KEY = 'alishan_indigo_weather_v1';
+
+    const FALLBACK_DB = {
+  "Trips_Index": [
+    {
+      "trip_id": "alishan-indigo-202701",
+      "date_range": "",
+      "county_tag": "嘉義・阿里山",
+      "title": "阿里山英迪格兩日慢活體驗",
+      "subtitle": "茶香蠟燭・大自然畫廊・龍銀山導覽・手洗愛玉・Hana廚房",
+      "members": "峰、JUNG、隊長、Lily",
+      "theme_style": "inalishan",
+      "target_url": "./alishan-indigo-202701/",
+      "status": "籌備中"
+    },
+    {
+      "trip_id": "mianyue-20261204",
+      "date_range": "2026/12/04",
+      "county_tag": "嘉義・阿里山",
+      "title": "眠月線一日單攻離線手冊",
+      "subtitle": "單程 9.2K・24座高空鐵橋・石猴車站折返",
+      "members": "峰、JUNG、隊長、書、臻、羽",
+      "theme_style": "mianyue-classic",
+      "target_url": "https://lyfcbo.github.io/mianyue-20261204/",
+      "status": "已上線"
+    }
+  ],
+  "Alishan_202701": [
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "08:00 - 09:00",
+      "category": "交通出發",
+      "title": "台南仁德交流道出發",
+      "participants": "全員（峰、JUNG、隊長、Lily）",
+      "distance_from_indigo": "車程約 1 小時 45 分",
+      "reservation_rule": "免預約",
+      "description": "走國道3號下中埔交流道接台18線阿里山公路上山。",
+      "official_url": "",
+      "review_url": "",
+      "map_query": "台南仁德交流道"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "09:00 - 11:15",
+      "category": "上山沿線備案",
+      "title": "番路鄉農會・飲冰柿茶集",
+      "participants": "全員自由選擇",
+      "distance_from_indigo": "台18線 32K（距酒店約 35 分）",
+      "reservation_rule": "免預約（08:00-16:30）",
+      "description": "上山必經！推薦吃「阿里山青心烏龍茶柿果子冰淇淋」、茶香雪酪，買茶香拌麵伴手禮。",
+      "official_url": "https://www.fanlu.org.tw/FarmHistory.aspx",
+      "review_url": "",
+      "map_query": "番路鄉農會飲冰柿茶集"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "09:00 - 11:15",
+      "category": "上山沿線備案",
+      "title": "二延平步道（隙頂茶園雲海）",
+      "participants": "全員自由選擇",
+      "distance_from_indigo": "台18線 52.8K（距酒店約 10 分）",
+      "reservation_rule": "免預約（全天開放）",
+      "description": "趁早上雲霧未起視野最清澈拍高山茶園與嘉南平原大景（停留約 1 小時 15 分）。",
+      "official_url": "https://www.ali-nsa.net/zh-tw/attractions/detail/141",
+      "review_url": "",
+      "map_query": "二延平步道"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "09:00 - 11:15",
+      "category": "慶生順路採買",
+      "title": "Bless 淺山房 / 中埔聖保羅・85度C",
+      "participants": "慶生採買",
+      "distance_from_indigo": "台18線觸口／中埔沿線",
+      "reservation_rule": "淺山房建議先電聯 0905-192-809",
+      "description": "上山順路買壽星生日蛋糕（淺山房巴斯克乳酪，或中埔/嘉義市區聖保羅、85度C買整模蛋糕＋保冷袋）。",
+      "official_url": "https://www.saintpaul.com.tw/",
+      "review_url": "https://www.bella.tw/articles/travel&foodies/50729/coffee-chiayi-historical-sites",
+      "map_query": "Bless 淺山房"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "11:30 - 12:15",
+      "category": "酒店核心活動",
+      "title": "茶香蠟燭 DIY（1F Hufu 氛饗亭）",
+      "participants": "峰、JUNG、隊長、Lily（4位）",
+      "distance_from_indigo": "酒店內（11:15 先寄放行李）",
+      "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名",
+      "description": "住客免費！將阿里山高山茶香融入大豆蠟燭，成品可直接帶回家紀念。",
+      "official_url": "https://inalishan.com.tw/experiences/s1-tea-scented-candle",
+      "review_url": "https://www.tablecheck.com/zh-TW/hotel-indigo-alishan-activities/reserve/experiences",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "FKUO 山芙蓉茶業＆無菜單料理",
+      "participants": "推薦全員午餐",
+      "distance_from_indigo": "樂野村（距酒店約 10–12 分）",
+      "reservation_rule": "需提前電話/粉專預約（週二有開）",
+      "description": "鄒族無菜單私房料理（每人約 $400，含刺蔥三杯雞、小米壽司）＋飯後現泡高山烏龍茶席。",
+      "official_url": "",
+      "review_url": "https://ku5553221.pixnet.net/blog/posts/12224437611",
+      "map_query": "FKUO 山芙蓉茶業"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "阿將的家 23 咖啡館",
+      "participants": "午後咖啡甜點",
+      "distance_from_indigo": "樂野村（距酒店約 12–15 分）",
+      "reservation_rule": "不接受預約，13:00 下午場現場抽號碼牌",
+      "description": "宮崎駿風鄒族石頭屋秘境與親人貓咪，低消一杯飲品，必點手工原住民米鬆餅與手沖咖啡（營業至 16:00）。",
+      "official_url": "https://tbocc.cyhg.gov.tw/Sight_Content.aspx?n=100314&s=1166881",
+      "review_url": "https://bunnyann.tw/bunnyann495-0505/",
+      "map_query": "阿將的家23咖啡館"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "午後空檔備案",
+      "title": "迷糊步道（米洋溪竹林步道）",
+      "participants": "飯後散步備案",
+      "distance_from_indigo": "台18線 66.5K / 樂野端（距酒店約 15 分）",
+      "reservation_rule": "免預約（全天開放）",
+      "description": "沿米洋溪畔修築的平緩孟宗竹林步道與樂米吊橋，走精華段約 40–50 分鐘折返即可。",
+      "official_url": "https://www.ali-nsa.net/zh-tw/attractions/detail/138",
+      "review_url": "",
+      "map_query": "迷糊步道"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "12:15 - 15:45",
+      "category": "酒店限定分流",
+      "title": "14:00 櫻花擴香石 DIY / 頂樓無邊際溫水泳池",
+      "participants": "自由選配",
+      "distance_from_indigo": "酒店內",
+      "reservation_rule": "擴香石需前 30 天預約；泳池住客免費",
+      "description": "15:00 可正式進房拿房卡；頂樓無邊際溫水泳池冬天有加熱，可泡溫水賞雲海（需帶泳衣帽）。",
+      "official_url": "https://www.tablecheck.com/zh-TW/hotel-indigo-alishan-activities/reserve/experiences",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "16:00 - 17:00",
+      "category": "酒店核心活動",
+      "title": "大自然畫廊（頂樓觀星平台）",
+      "participants": "峰、隊長、Lily（3位，建議全員）",
+      "distance_from_indigo": "酒店頂樓觀星平台",
+      "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名（遇雨取消）",
+      "description": "住客免費！在頂樓觀星平台面對阿里山雲海夕陽進行水彩/色鉛筆創作。",
+      "official_url": "https://www.tablecheck.com/zh-TW/hotel-indigo-alishan-activities/reserve/experiences",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "17:30 - 19:00",
+      "category": "免夜駕晚餐選項",
+      "title": "巃頭・山之美風味館（台18線大馬路旁）",
+      "participants": "免開暗路首選",
+      "distance_from_indigo": "台18線 51.5K（距酒店約 3–5 分）",
+      "reservation_rule": "建議先電聯 05-258-6730 確認週二營業至幾點",
+      "description": "離酒店最近的在地山產合菜，必點苦茶油雞、炭烤山豬肉、竹筒飯、轎篙筍（建議 17:30 用餐、18:50 前回酒店）。",
+      "official_url": "https://tbocc.cyhg.gov.tw/Sight_Content.aspx?n=100032&s=1164952",
+      "review_url": "https://banbi.tw/shanzhimei/",
+      "map_query": "山之美風味館"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "17:30 - 19:00",
+      "category": "免夜駕晚餐選項",
+      "title": "酒店 1F ton'u kitchen 粟餐廳 / 隙頂茶餐 / 石棹商圈",
+      "participants": "晚餐替代方案",
+      "distance_from_indigo": "酒店內 或 台18線沿線 7–10 分",
+      "reservation_rule": "粟餐廳建議訂位；石棹有7-11可買隔日早餐",
+      "description": "粟餐廳主打相思木直火烤肉＋半自助吧（零車程）；或往石棹商圈吃高山火鍋並順便買隔天早上麵包。",
+      "official_url": "https://inalishan.com.tw/",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 1 (1/19 週二)",
+      "time_slot": "19:00 & 20:30",
+      "category": "酒店夜間體驗",
+      "title": "鄒族原民舞蹈＆頂樓觀星＋慶生切蛋糕",
+      "participants": "全員自由參加",
+      "distance_from_indigo": "19:00 粟餐廳 / 20:30 頂樓觀星平台",
+      "reservation_rule": "免預約（遇雨地點另行公告）",
+      "description": "欣賞鄒族傳統舞蹈演出，20:30 上頂樓無光害平台觀星，回房享用膠囊咖啡與生日蛋糕慶生。",
+      "official_url": "https://inalishan.com.tw/",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 2 (1/20 週三)",
+      "time_slot": "06:00 - 07:10",
+      "category": "酒店清晨活動",
+      "title": "晨曦池畔時光（頂樓無邊際泳池畔）",
+      "participants": "峰、Lily（自由參加）",
+      "distance_from_indigo": "酒店頂樓池畔",
+      "reservation_rule": "建議前 30 天線上預約，並電話確認現場茶點提供情形",
+      "description": "迎著 5°C–8°C 清晨山嵐賞日出雲海；建議先在房間用 Nespresso 膠囊咖啡機配前一天買的麵包墊胃。",
+      "official_url": "https://www.tablecheck.com/zh-TW/hotel-indigo-alishan-activities/reserve/experiences",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 2 (1/20 週三)",
+      "time_slot": "09:00 - 10:30",
+      "category": "酒店核心活動",
+      "title": "龍銀山步道導覽（週三黃老師專業導覽專場）",
+      "participants": "全員（大廳集合）",
+      "distance_from_indigo": "酒店後方竹林茶園",
+      "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名（遇雨取消）",
+      "description": "週三限定黃老師專業帶隊！深入酒店後方孟宗竹林與高山茶園，認識中海拔生態與製茶文化（勿穿拖鞋）。",
+      "official_url": "https://www.tablecheck.com/zh-TW/hotel-indigo-alishan-activities/reserve/experiences",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 2 (1/20 週三)",
+      "time_slot": "11:00 - 11:30",
+      "category": "退房整理",
+      "title": "辦理退房・行李上車",
+      "participants": "全員",
+      "distance_from_indigo": "酒店大廳",
+      "reservation_rule": "11:00 前退房",
+      "description": "退房寄放行李，準備參加退房後最後一場手作。",
+      "official_url": "",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 2 (1/20 週三)",
+      "time_slot": "11:30 - 12:15",
+      "category": "酒店核心活動",
+      "title": "手洗愛玉 DIY（1F Hufu 氛饗亭）",
+      "participants": "峰、Lily（2位，二人一份材料）",
+      "distance_from_indigo": "酒店 1F 氛饗亭",
+      "reservation_rule": "前 30 天（12/20）TableCheck 預約，限 12 名",
+      "description": "住客免費！親手搓洗阿里山野生愛玉子，現場搭配黑糖蜜與檸檬汁直接品嚐。",
+      "official_url": "https://www.tablecheck.com/zh-TW/hotel-indigo-alishan-activities/reserve/experiences",
+      "review_url": "",
+      "map_query": "阿里山英迪格酒店"
+    },
+    {
+      "day": "Day 2 (1/20 週三)",
+      "time_slot": "12:20 - 15:30",
+      "category": "午餐與部落漫遊",
+      "title": "Hana 廚房（來吉部落）＋山豬市集／行來吊橋",
+      "participants": "全員午餐（週三有開）",
+      "distance_from_indigo": "來吉部落（距酒店約 35–40 分）",
+      "reservation_rule": "建議私訊 FB 粉專或電聯 0975-117-154 預約 13:00 時段",
+      "description": "南非女孩與鄒族丈夫經營！必點 BBQ 烤肉分享盤、石板披薩、限量手工雜糧麵包（建議外帶麵包）。",
+      "official_url": "https://www.facebook.com/hanavillagekitchen/",
+      "review_url": "https://www.daisyyohoho.com/hana-kitchen/",
+      "map_query": "Hana廚房"
+    },
+    {
+      "day": "Day 2 (1/20 週三)",
+      "time_slot": "15:30 - 18:00",
+      "category": "下山賦歸路線",
+      "title": "來吉 → 149甲線 → 梅山交流道回台南仁德",
+      "participants": "全員賦歸",
+      "distance_from_indigo": "車程約 2 小時 15 分",
+      "reservation_rule": "免預約",
+      "description": "從來吉走 149甲線經瑞里/太和下國3梅山交流道，不走回頭路，約 18:00 返抵台南仁德交流道。",
+      "official_url": "",
+      "review_url": "",
+      "map_query": "國道3號梅山交流道"
+    }
+  ],
+  "Alishan_Spots_Elevation": [
+    {
+      "order_no": "1",
+      "waypoint_name": "台南仁德交流道",
+      "elevation_m": "20 m",
+      "zone": "起終點",
+      "highlight_type": "集合出發",
+      "photo_guide": "08:00 準時出發，檢查車輛胎壓與水箱",
+      "safety_note": "國3接台18線山路彎道多，易暈車者提前 30 分鐘服藥"
+    },
+    {
+      "order_no": "2",
+      "waypoint_name": "番路鄉農會・飲冰柿茶集",
+      "elevation_m": "250 m",
+      "zone": "觸口山麓",
+      "highlight_type": "美食打卡",
+      "photo_guide": "拿著「青心烏龍茶柿果子冰淇淋」與柿餅意象看板合照",
+      "safety_note": "營業時間 08:00-16:30，設有免費大停車場"
+    },
+    {
+      "order_no": "3",
+      "waypoint_name": "二延平步道觀景台",
+      "elevation_m": "1,450 m",
+      "zone": "隙頂雲海區",
+      "highlight_type": "風景大景",
+      "photo_guide": "巨石駁坎搭配層層高山茶園與遠方嘉南平原全景（早上光線最順）",
+      "safety_note": "木棧道階梯多，注意保暖防風"
+    },
+    {
+      "order_no": "4",
+      "waypoint_name": "阿里山英迪格酒店",
+      "elevation_m": "1,280 m",
+      "zone": "巃頭森境",
+      "highlight_type": "住宿美拍",
+      "photo_guide": "頂樓無邊際溫水泳池雲海倒影、建築外牆鄒族織布意象格柵、夜間觀星",
+      "safety_note": "頂樓清晨與夜間氣溫僅 5°C–8°C，務必穿厚羽絨"
+    },
+    {
+      "order_no": "5",
+      "waypoint_name": "FKUO 山芙蓉＆阿將的家",
+      "elevation_m": "1,200 m",
+      "zone": "樂野部落",
+      "highlight_type": "人文秘境",
+      "photo_guide": "阿將的家石頭屋多肉植物角落＋親人貓咪、山芙蓉質感茶席擺拍",
+      "safety_note": "產業道路較窄，會車減速慢行；阿將的家僅現場候位"
+    },
+    {
+      "order_no": "6",
+      "waypoint_name": "迷糊步道（樂米吊橋）",
+      "elevation_m": "1,250 m",
+      "zone": "樂野溪谷",
+      "highlight_type": "森林光影",
+      "photo_guide": "孟宗竹林隧道與紅色樂米吊橋溪谷倒影",
+      "safety_note": "步道遮蔭潮濕，建議穿防滑運動鞋"
+    },
+    {
+      "order_no": "7",
+      "waypoint_name": "來吉 Hana 廚房",
+      "elevation_m": "800 m",
+      "zone": "塔山腳下",
+      "highlight_type": "部落風格",
+      "photo_guide": "二樓木造露台搭配後方聖山塔山背景、豐盛烤肉木盤特寫",
+      "safety_note": "週一、週二公休，務必排在週三前往"
+    }
+  ],
+  "Alishan_Checklist": [
+    {
+      "category": "關鍵預約倒數",
+      "item_name": "線上搶訂英迪格手作＆導覽（TableCheck）",
+      "due_or_note": "2026/12/20（前 30 天）準時開放，每堂限 12 名（蠟燭4位、畫廊3-4位、龍銀山4位、愛玉2位）",
+      "owner": "峰（主約人）",
+      "status": "待搶位"
+    },
+    {
+      "category": "關鍵預約倒數",
+      "item_name": "電話／粉專預約「FKUO 山芙蓉」1/19 午餐",
+      "due_or_note": "建議提前 2–3 週預約（確認週二 12:30 無菜單料理 4 位）",
+      "owner": "峰",
+      "status": "待預約"
+    },
+    {
+      "category": "關鍵預約倒數",
+      "item_name": "私訊粉專預約「Hana 廚房」1/20 午餐",
+      "due_or_note": "建議 2027/01 初私訊預約 1/20（週三）13:00 4 位（週三有營業）",
+      "owner": "峰",
+      "status": "待預約"
+    },
+    {
+      "category": "關鍵預約倒數",
+      "item_name": "確認 1/19 晚餐（山之美風味館或酒店粟餐廳）",
+      "due_or_note": "週二山區餐廳打烊早，山之美需先致電確認營業至 19:00",
+      "owner": "全員討論",
+      "status": "待確認"
+    },
+    {
+      "category": "冬季山區行李",
+      "item_name": "泳衣、泳帽（酒店頂樓無邊際溫水泳池必備）",
+      "due_or_note": "1 月冬季泳池仍有溫水加熱，沒帶泳帽無法下水",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "冬季山區行李",
+      "item_name": "5°C–15°C 洋蔥式保暖衣物（厚羽絨外套＋發熱衣＋毛帽）",
+      "due_or_note": "清晨 06:00 觀星台與夜間氣溫低，務必防風保暖",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "冬季山區行李",
+      "item_name": "好走防滑運動鞋（走二延平、龍銀山、迷糊步道用）",
+      "due_or_note": "酒店規定參加龍銀山步道導覽「嚴禁穿拖鞋」",
+      "owner": "全員",
+      "status": "未完成"
+    },
+    {
+      "category": "冬季山區行李",
+      "item_name": "慶生小物（生日蠟燭、打火機、保冷袋）",
+      "due_or_note": "1/19 早上順路買生日蛋糕上山保存用",
+      "owner": "慶生組",
+      "status": "未完成"
+    },
+    {
+      "category": "冬季山區行李",
+      "item_name": "個人藥品、暈車藥、保溫瓶、行動電源",
+      "due_or_note": "台18線與 149甲線山路彎道多，易暈車者備藥",
+      "owner": "全員",
+      "status": "未完成"
+    }
+  ]
+};
+
+    let db = loadCachedDb();
+    let currentDay = 'Day 1';
+    let currentPreviewId = null;
+
+    function loadCachedDb() {
+      try {
+        const raw = localStorage.getItem(DB_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.Alishan_202701 && parsed.Alishan_202701.length) return parsed;
+        }
+      } catch (_) {}
+      return FALLBACK_DB;
+    }
+
+    function updateNetPill() {
+      document.getElementById('net-pill').textContent = navigator.onLine ? '● 連線中' : '✈ 離線快取';
+    }
+    window.addEventListener('online', () => { updateNetPill(); syncAllSheets(false); fetchHourlyWeather(); });
+    window.addEventListener('offline', updateNetPill);
+    updateNetPill();
+
+    // ==================== Countdown ====================
+    function updateCountdown() {
+      const now = new Date();
+      const grabDate = new Date('2026-12-20T00:00:00+08:00');
+      const tripDate = new Date('2027-01-19T00:00:00+08:00');
+      const diffGrab = Math.ceil((grabDate - now) / 86400000);
+      const diffTrip = Math.ceil((tripDate - now) / 86400000);
+      const pill = document.getElementById('countdown-pill');
+      if (diffGrab >= 0) {
+        pill.querySelector('div:first-child').textContent = '12/20 搶位倒數';
+        document.getElementById('countdown-days').textContent = diffGrab === 0 ? '就是今天！' : `${diffGrab} 天`;
+      } else {
+        pill.querySelector('div:first-child').textContent = '距離出發還有';
+        document.getElementById('countdown-days').textContent = diffTrip > 0 ? `${diffTrip} 天` : '旅途愉快';
+      }
+    }
+    updateCountdown();
+
+    // ==================== Copy LINE Reminder ====================
+    function copyLineReminder() {
+      const msg = [
+        '【2027/01/19–01/20 阿里山英迪格兩日慢活體驗】',
+        '',
+        '📱 離線互動手冊：https://lyfcbo.github.io/travel-hub/alishan-indigo-202701/',
+        '👥 成員：峰、JUNG、隊長、Lily',
+        '',
+        '⏰ 關鍵提醒：',
+        '• 12/20 線上搶訂英迪格手作＆導覽（TableCheck）',
+        '• 1/19 08:00 台南仁德交流道準時出發',
+        '• 必帶：防風羽絨＋毛帽（06:00 觀星台）、泳衣＋泳帽（頂樓溫水泳池）'
+      ].join('\n');
+      const label = document.getElementById('copy-line-label');
+      const done = () => {
+        label.textContent = '✓ 已複製';
+        setTimeout(() => { label.textContent = '📋 複製提醒'; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(done).catch(() => {});
+      }
+    }
+
+    // ==================== Google Sheets Sync ====================
+    function parseGvizJson(text) {
+      const m = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
+      if (!m) throw new Error('Invalid gviz');
+      const table = JSON.parse(m[1]).table;
+      const cols = table.cols.map((c) => c.label || c.id);
+      return (table.rows || []).map((r) => {
+        const obj = {};
+        cols.forEach((col, i) => {
+          const cell = r.c && r.c[i];
+          let val = '';
+          if (cell) {
+            val = cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '');
+          }
+          obj[col] = String(val).trim();
+        });
+        return obj;
+      });
+    }
+
+    async function syncAllSheets(manual) {
+      const label = document.getElementById('sync-label');
+      if (manual) label.textContent = '同步中…';
+      if (!navigator.onLine) {
+        if (manual) {
+          label.textContent = '離線中';
+          setTimeout(() => { label.textContent = '🔄 同步'; }, 1600);
+        }
+        return;
+      }
+
+      const sheets = ['Alishan_202701', 'Alishan_Spots_Elevation', 'Alishan_Checklist'];
+      try {
+        const results = await Promise.all(sheets.map(async (s) => {
+          const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${s}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP');
+          return [s, parseGvizJson(await res.text())];
+        }));
+        const nextDb = { ...db };
+        results.forEach(([k, rows]) => {
+          if (rows && rows.length) nextDb[k] = rows;
+        });
+        db = nextDb;
+        localStorage.setItem(DB_CACHE_KEY, JSON.stringify(db));
+        renderTimeline();
+        if (manual) {
+          label.textContent = '✓ 已同步';
+          setTimeout(() => { label.textContent = '🔄 同步'; }, 2000);
+        }
+      } catch (_) {
+        if (manual) {
+          label.textContent = '已用快取';
+          setTimeout(() => { label.textContent = '🔄 同步'; }, 2000);
+        }
+      }
+    }
+
+    // ==================== Hourly Weather SVG Chart ====================
+    const BASELINE_HOURLY = [
+      { hour: '06:00', temp: 7, rain: 10 },
+      { hour: '09:00', temp: 11, rain: 10 },
+      { hour: '12:00', temp: 15, rain: 15 },
+      { hour: '16:00', temp: 12, rain: 25 },
+      { hour: '20:00', temp: 8, rain: 15 }
+    ];
+
+    function renderHourlyWeather(points, sourceNote) {
+      document.getElementById('weather-note').textContent = sourceNote;
+
+      // Render SVG curve
+      const svg = document.getElementById('hourly-svg');
+      const W = 360, H = 110, padX = 28, padTop = 24, padBot = 24;
+      const temps = points.map((p) => p.temp);
+      const minT = Math.min(...temps) - 2;
+      const maxT = Math.max(...temps) + 2;
+      const spanT = Math.max(maxT - minT, 4);
+
+      const coords = points.map((p, idx) => {
+        const x = padX + (idx * (W - padX * 2)) / Math.max(points.length - 1, 1);
+        const y = padTop + ((maxT - p.temp) / spanT) * (H - padTop - padBot);
+        return { x, y, ...p };
+      });
+
+      const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const area = `${coords[0].x.toFixed(1)},${H - padBot} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${H - padBot}`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#C5A059" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#C5A059" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <polygon points="${area}" fill="url(#tempGrad)" />
+        <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        ${coords.map((c) => `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="10" font-weight="bold">${Math.round(c.temp)}°</text>
+          <text x="${c.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#78716C" font-size="9">${c.hour}</text>
+        `).join('')}
+      `;
+
+      // Render horizontal pills
+      document.getElementById('hourly-pills').innerHTML = points.map((p) => `
+        <div class="shrink-0 rounded-xl bg-[#F7F5F0] border border-stone-200 px-3 py-1.5 text-center min-w-[66px]">
+          <div class="text-[10px] font-bold text-stone-500">${p.hour}</div>
+          <div class="text-xs font-extrabold text-[#1E352F] mt-0.5">${Math.round(p.temp)}°C</div>
+          <div class="text-[10px] text-[#8C6239]">💧 ${p.rain}%</div>
+        </div>
+      `).join('');
+    }
+
+    async function fetchHourlyWeather() {
+      let cached = null;
+      try {
+        const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+        if (raw) cached = JSON.parse(raw);
+      } catch (_) {}
+
+      if (cached && cached.points) {
+        renderHourlyWeather(cached.points, cached.note);
+      } else {
+        renderHourlyWeather(BASELINE_HOURLY, '1 月阿里山巃頭逐時氣候基準曲線（出發前 16 天自動更新預報）');
+      }
+
+      if (!navigator.onLine) return;
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=23.435&longitude=120.686&hourly=temperature_2m,precipitation_probability&timezone=Asia%2FTaipei&start_date=2027-01-19&end_date=2027-01-20';
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const json = await res.json();
+        const h = json && json.hourly;
+        if (!h || !h.time || !h.time.length) return;
+        const targetHours = ['06:00', '09:00', '12:00', '16:00', '20:00'];
+        const pts = [];
+        h.time.slice(0, 24).forEach((iso, idx) => {
+          const hhmm = iso.split('T')[1].slice(0, 5);
+          if (targetHours.includes(hhmm)) {
+            pts.push({
+              hour: hhmm,
+              temp: h.temperature_2m[idx],
+              rain: h.precipitation_probability ? h.precipitation_probability[idx] : 10
+            });
+          }
+        });
+        if (pts.length >= 4) {
+          const note = 'Open-Meteo 1/19 巃頭即時逐時預報';
+          localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ points: pts, note }));
+          renderHourlyWeather(pts, note);
+        }
+      } catch (_) {}
+    }
+    fetchHourlyWeather();
+
+    // ==================== Timeline Stage (Day 1 / Day 2) ====================
+    function switchDay(dayPrefix) {
+      currentDay = dayPrefix;
+      const b1 = document.getElementById('btn-day-1');
+      const b2 = document.getElementById('btn-day-2');
+      const activeCls = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-[#1E352F] text-[#F7F5F0] shadow-sm';
+      const idleCls = 'py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-stone-700 hover:text-[#1E352F]';
+      b1.className = dayPrefix === 'Day 1' ? activeCls : idleCls;
+      b2.className = dayPrefix === 'Day 2' ? activeCls : idleCls;
+      renderTimeline();
+    }
+
+    function isHotelCore(cat) {
+      return /酒店/.test(cat || '');
+    }
+
+    function renderTimeline() {
+      const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(currentDay));
+      const groups = [];
+      const map = new Map();
+      rows.forEach((r, idx) => {
+        const key = r.time_slot || `slot-${idx}`;
+        if (!map.has(key)) {
+          const g = { time_slot: key, items: [] };
+          map.set(key, g);
+          groups.push(g);
+        }
+        map.get(key).items.push({ ...r, _idx: idx });
+      });
+
+      const stage = document.getElementById('timeline-stage');
+      stage.innerHTML = groups.map((g) => {
+        const isMulti = g.items.length > 1;
+        if (!isMulti) {
+          const item = g.items[0];
+          const core = isHotelCore(item.category);
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${core ? 'bg-[#1E352F]' : 'bg-[#8C6239]'}"></span>
+                <span class="text-xs font-extrabold tracking-wide ${core ? 'text-[#1E352F]' : 'text-[#8C6239]'}">${g.time_slot}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${core ? 'bg-[#1E352F] text-[#F7F5F0]' : 'bg-stone-200 text-stone-700'}">${item.category}</span>
+              </div>
+              <button type="button" onclick="openActivityDetail('${currentDay}', ${item._idx})"
+                      class="w-full text-left rounded-2xl p-4 border transition active:scale-[0.99] ${
+                        core
+                          ? 'bg-[#1E352F] text-[#F7F5F0] border-[#1E352F] shadow-md'
+                          : 'bg-white text-stone-800 border-stone-200 shadow-sm hover:border-[#C5A059]'
+                      }">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-editorial text-base font-bold leading-snug">${item.title}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                    core ? 'bg-[#C5A059] text-[#1E352F]' : 'bg-[#F7F5F0] text-[#8C6239] border border-stone-200'
+                  }">${item.reservation_rule || '查看'}</span>
+                </div>
+                <p class="text-xs mt-1.5 line-clamp-2 ${core ? 'text-stone-200' : 'text-stone-600'}">${item.description}</p>
+                <div class="mt-2.5 flex items-center justify-between text-[11px] ${core ? 'text-[#C5A059]' : 'text-stone-500'}">
+                  <span>👥 ${item.participants || '全員'}</span>
+                  <span class="font-bold">點擊查看詳情 →</span>
+                </div>
+              </button>
+            </div>
+          `;
+        }
+
+        // Multi-option horizontal snap cards
+        return `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#C5A059]"></span>
+                <span class="text-xs font-extrabold tracking-wide text-[#8C6239]">${g.time_slot}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-[#8C6239] border border-amber-200">${g.items[0].category}</span>
+              </div>
+              <span class="text-[10px] text-stone-500 font-medium">左右滑動選擇 (${g.items.length} 備案) →</span>
+            </div>
+            <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+              ${g.items.map((item) => `
+                <button type="button" onclick="openActivityDetail('${currentDay}', ${item._idx})"
+                        class="snap-start shrink-0 w-[78%] sm:w-[62%] text-left bg-white rounded-2xl border border-stone-200 shadow-sm hover:border-[#C5A059] p-3.5 flex flex-col justify-between transition active:scale-[0.98]">
+                  <div>
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] border border-stone-200 truncate">${item.distance_from_indigo || '順路備案'}</span>
+                      <span class="text-[10px] font-bold text-[#1E352F] shrink-0">${item.reservation_rule ? item.reservation_rule.split('（')[0] : ''}</span>
+                    </div>
+                    <h3 class="font-editorial text-sm font-bold text-[#1E352F] mt-2 leading-snug">${item.title}</h3>
+                    <p class="text-xs text-stone-600 mt-1 line-clamp-2 leading-relaxed">${item.description}</p>
+                  </div>
+                  <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                    <span class="truncate">👥 ${item.participants || '自由選擇'}</span>
+                    <span class="font-bold text-[#8C6239] shrink-0">詳情 →</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== Bottom Sheet Modal ====================
+    const sheetDialog = document.getElementById('sheet-dialog');
+    function openSheet(title, html) {
+      document.getElementById('sheet-title').textContent = title;
+      const body = document.getElementById('sheet-body');
+      body.innerHTML = html;
+      body.scrollTop = 0;
+      sheetDialog.showModal();
+    }
+    function closeSheet() {
+      sheetDialog.close();
+    }
+    sheetDialog.addEventListener('click', (e) => {
+      if (e.target === sheetDialog) closeSheet();
+    });
+
+    function openActivityDetail(dayPrefix, idx) {
+      const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(dayPrefix));
+      const item = rows[idx];
+      if (!item) return;
+      const mapUrl = item.map_query
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.map_query)}`
+        : '';
+      openSheet(item.title, `
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-[#1E352F] text-white font-bold">${item.time_slot}</span>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[#8C6239] font-bold">${item.category}</span>
+            ${item.reservation_rule ? `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-bold">${item.reservation_rule}</span>` : ''}
+          </div>
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2 leading-relaxed text-stone-700">
+            <p class="text-sm text-stone-800">${item.description}</p>
+            <div class="pt-2 border-t border-stone-100 space-y-1 text-xs">
+              <div><strong class="text-[#1E352F]">👥 參加成員：</strong>${item.participants || '全員'}</div>
+              <div><strong class="text-[#1E352F]">🚗 距酒店／車程：</strong>${item.distance_from_indigo || '—'}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#1E352F] text-white font-bold">📍 Google Maps 一鍵導航 ↗</a>` : ''}
+            ${item.official_url ? `<a href="${item.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#1E352F] text-[#1E352F] font-bold">🔗 官方網站 / 預約系統 ↗</a>` : ''}
+            ${item.review_url ? `<a href="${item.review_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#8C6239] text-[#8C6239] font-bold">📖 實訪開箱圖文參考 ↗</a>` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    // ==================== 4 Bottom Dock Drawers ====================
+    function openDock(type) {
+      if (type === 'elev') {
+        const spots = db.Alishan_Spots_Elevation || [];
+        const nums = spots.map((s) => parseInt(String(s.elevation_m).replace(/[^\d]/g, ''), 10) || 0);
+        const maxE = Math.max(...nums, 1500);
+        const W = 360, H = 140, padX = 28, padTop = 24, padBot = 28;
+        const pts = spots.map((s, i) => {
+          const e = nums[i];
+          const x = padX + (i * (W - padX * 2)) / Math.max(spots.length - 1, 1);
+          const y = padTop + ((maxE - e) / maxE) * (H - padTop - padBot);
+          return { x, y, e, name: s.waypoint_name };
+        });
+        const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const svgHtml = `
+          <div class="bg-white rounded-2xl border border-stone-200 p-3">
+            <svg viewBox="0 0 360 140" class="w-full h-auto">
+              <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linejoin="round" />
+              ${pts.map((p, i) => `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="8.5" font-weight="bold">${p.e}m</text>
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#57534E" font-size="8">${i + 1}</text>
+              `).join('')}
+            </svg>
+          </div>
+        `;
+        const listHtml = spots.map((s) => `
+          <div class="bg-white rounded-xl border border-stone-200 p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#1E352F]">${s.order_no}. ${s.waypoint_name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239] font-bold">${s.elevation_m}</span>
+            </div>
+            <div class="text-stone-600">${s.zone} · ${s.highlight_type}</div>
+            ${s.safety_note ? `<div class="text-amber-800 bg-amber-50 rounded-lg px-2 py-1">⚠️ ${s.safety_note}</div>` : ''}
+          </div>
+        `).join('');
+        openSheet('⛰️ 沿線地勢海拔圖與行車安全', `${svgHtml}<div class="space-y-2">${listHtml}</div>`);
+      }
+
+      if (type === 'photo') {
+        const spots = (db.Alishan_Spots_Elevation || []).filter((s) => s.photo_guide);
+        const links = (db.Alishan_202701 || []).filter((r) => r.official_url || r.review_url);
+        const spotsHtml = spots.map((s) => `
+          <div class="bg-white rounded-xl border border-stone-200 p-3 text-xs space-y-1">
+            <div class="font-bold text-[#1E352F]">📷 ${s.waypoint_name}（${s.elevation_m}）</div>
+            <p class="text-stone-700 leading-relaxed">${s.photo_guide}</p>
+          </div>
+        `).join('');
+        const linksHtml = links.map((r) => `
+          <div class="bg-white rounded-xl border border-stone-200 p-2.5 text-xs flex items-center justify-between gap-2">
+            <span class="font-bold text-stone-800 truncate">${r.title}</span>
+            <div class="flex gap-1.5 shrink-0">
+              ${r.official_url ? `<a href="${r.official_url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#1E352F] text-white font-bold">官網 ↗</a>` : ''}
+              ${r.review_url ? `<a href="${r.review_url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-[#8C6239] text-white font-bold">開箱 ↗</a>` : ''}
+            </div>
+          </div>
+        `).join('');
+        openSheet('📸 拍照機位與精選開箱連結庫', `
+          <div class="text-xs font-bold text-[#8C6239]">最佳光影取景機位</div>
+          <div class="space-y-2">${spotsHtml}</div>
+          <div class="text-xs font-bold text-[#8C6239] pt-2">官方預約與開箱參考</div>
+          <div class="space-y-2">${linksHtml}</div>
+        `);
+      }
+
+      if (type === 'check') {
+        renderChecklistSheet();
+      }
+
+      if (type === 'vault') {
+        renderVaultSheet();
+      }
+    }
+
+    // ==================== Checklist Sheet ====================
+    function loadCheckState() {
+      try { return JSON.parse(localStorage.getItem(CHECKLIST_STATE_KEY) || '{}'); }
+      catch (_) { return {}; }
+    }
+    function renderChecklistSheet() {
+      const rows = db.Alishan_Checklist || [];
+      const state = loadCheckState();
+      const cats = Array.from(new Set(rows.map((r) => r.category)));
+      const html = cats.map((cat) => {
+        const items = rows.filter((r) => r.category === cat);
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-3.5 space-y-2">
+            <h3 class="text-xs font-extrabold text-[#1E352F] border-b border-stone-100 pb-1.5">${cat}</h3>
+            <div class="space-y-2">
+              ${items.map((it) => {
+                const key = `${cat}::${it.item_name}`;
+                const checked = Boolean(state[key]);
+                return `
+                  <label class="check-item flex items-start gap-2.5 cursor-pointer text-xs">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckItem('${key.replace(/'/g, "\\'")}', this.checked)"
+                           class="mt-0.5 w-4 h-4 accent-[#1E352F] shrink-0" />
+                    <span class="leading-snug">
+                      <strong class="text-stone-900">${it.item_name}</strong>
+                      ${it.due_or_note ? `<div class="text-[11px] text-stone-500 mt-0.5">${it.due_or_note}</div>` : ''}
+                      ${it.owner ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F7F5F0] text-[#8C6239]">負責：${it.owner}</span>` : ''}
+                    </span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      openSheet('✅ 搶位倒數與冬季山區行李', `
+        ${html}
+        <button type="button" onclick="resetCheckState()" class="w-full py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold">
+          重置所有勾選狀態
+        </button>
+      `);
+    }
+    function toggleCheckItem(key, val) {
+      const s = loadCheckState();
+      s[key] = val;
+      try { localStorage.setItem(CHECKLIST_STATE_KEY, JSON.stringify(s)); } catch (_) {}
+    }
+    function resetCheckState() {
+      try { localStorage.setItem(CHECKLIST_STATE_KEY, '{}'); } catch (_) {}
+      renderChecklistSheet();
+    }
+
+    // ==================== Local Ticket Vault Sheet ====================
+    function loadVault() {
+      try { return JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || '[]'); }
+      catch (_) { return []; }
+    }
+    function saveVault(list) {
+      try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(list)); return true; }
+      catch (_) { alert('本機空間已滿，請先刪除舊截圖。'); return false; }
+    }
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxW = 1000;
+            let { width, height } = img;
+            if (width > maxW) {
+              height = Math.round((height * maxW) / width);
+              width = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function renderVaultSheet() {
+      const list = loadVault();
+      openSheet('🔐 本機票券與訂房憑證箱', `
+        <p class="text-xs text-stone-600">圖片僅存於手機本機 localStorage（自動壓縮至 1000px），斷網時可直接點開放大檢視。</p>
+        <select id="vault-cat" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-bold text-[#1E352F]">
+          <option value="英迪格訂房確認信">🏨 英迪格訂房確認信</option>
+          <option value="TableCheck 預約截圖">🕯️ TableCheck 手作/導覽預約截圖</option>
+          <option value="高鐵／停車憑證">🚄 高鐵 / 停車憑證</option>
+          <option value="生日蛋糕預訂憑證">🎂 生日蛋糕預訂憑證</option>
+        </select>
+        <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-[#1E352F] text-white text-xs font-bold cursor-pointer">
+          <span>＋ 上傳憑證截圖（支援多張）</span>
+          <input id="vault-file" type="file" accept="image/*" multiple class="sr-only" onchange="handleVaultUpload(this)" />
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${list.map((it) => `
+            <button type="button" onclick="openQrZoom('${it.id}')" class="bg-white rounded-xl border border-stone-200 overflow-hidden text-left shadow-sm">
+              <img src="${it.dataUrl}" alt="${it.name}" class="w-full h-24 object-cover bg-stone-100" />
+              <div class="p-1.5">
+                <div class="text-[10px] font-bold text-[#8C6239] truncate">${it.category}</div>
+                <div class="text-[11px] font-semibold text-stone-800 truncate">${it.name}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+        ${list.length ? '' : '<p class="text-xs text-center text-stone-500 py-3">尚未存入任何憑證截圖。</p>'}
+      `);
+    }
+    async function handleVaultUpload(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const cat = document.getElementById('vault-cat').value;
+      const list = loadVault();
+      for (const f of files) {
+        try {
+          const dataUrl = await compressImage(f);
+          list.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            category: cat,
+            name: f.name.replace(/\.[^.]+$/, '') || cat,
+            dataUrl
+          });
+        } catch (_) {}
+      }
+      if (saveVault(list)) renderVaultSheet();
+    }
+    function openQrZoom(id) {
+      const it = loadVault().find((x) => x.id === id);
+      if (!it) return;
+      currentPreviewId = id;
+      document.getElementById('qr-dialog-cat').textContent = it.category;
+      document.getElementById('qr-dialog-title').textContent = it.name;
+      document.getElementById('qr-dialog-img').src = it.dataUrl;
+      document.getElementById('qr-dialog').showModal();
+    }
+    document.getElementById('qr-delete-btn').addEventListener('click', () => {
+      if (!currentPreviewId) return;
+      saveVault(loadVault().filter((x) => x.id !== currentPreviewId));
+      document.getElementById('qr-dialog').close();
+      renderVaultSheet();
+    });
+    document.getElementById('qr-dialog').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.close();
+    });
+
+    // Initial render
+    renderTimeline();
+    syncAllSheets(false);
+  </script>
+</body>
+</html>

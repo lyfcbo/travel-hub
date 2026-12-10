@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E352F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Travel Hub｜個人與好友旅遊總覽</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              moss: '#1E352F',
+              hinoki: '#8C6239',
+              cream: '#F7F5F0',
+              gold: '#C5A059'
+            },
+            fontFamily: {
+              serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+              sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #1F2937;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-editorial {
+      font-family: "Noto Serif TC", Georgia, serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#C5A059]/30 pb-12">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#F7F5F0]/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold tracking-[0.2em] uppercase text-[#8C6239]">TRAVEL HUB</span>
+          <span id="net-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700">連線中</span>
+        </div>
+        <h1 class="font-editorial text-lg sm:text-xl font-bold text-[#1E352F] truncate">個人與好友旅遊總覽</h1>
+      </div>
+
+      <button type="button" id="sync-btn" onclick="syncTrips(true)"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#1E352F] text-[#F7F5F0] text-xs font-bold shadow-sm hover:bg-[#2a4a41] active:scale-95 transition shrink-0">
+        <span id="sync-icon">🔄</span>
+        <span id="sync-label">同步最新行程</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- Editorial Intro -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-4">
+      <div>
+        <p class="text-xs text-[#8C6239] font-medium tracking-wider">CURATED JOURNEYS · OFFLINE-FIRST</p>
+        <p class="text-sm text-stone-600 mt-1">山林慢活與經典路線離線手冊集，支援 Google Sheets 雲端同步與飛航模式離線瀏覽。</p>
+      </div>
+      <div id="sync-time" class="text-[11px] text-stone-500 shrink-0">預設資料已載入</div>
+    </section>
+
+    <!-- Dynamic County Filter Pills -->
+    <section aria-label="縣市分類篩選" class="flex flex-wrap gap-2" id="filter-bar"></section>
+
+    <!-- Trip Cards Grid -->
+    <section id="trips-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></section>
+
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const SPREADSHEET_ID = '1yAZZfppePMZ2oJhhK4TwGb9YR7XahbFOugKJu5DYphU';
+    const TRIPS_CACHE_KEY = 'travel_hub_trips_index_v1';
+    const TRIPS_SYNC_KEY = 'travel_hub_trips_sync_ts_v1';
+
+    const FALLBACK_TRIPS = [
+      {
+        trip_id: 'alishan-indigo-202701',
+        date_range: '2027/01/19 - 01/20',
+        county_tag: '嘉義・阿里山',
+        title: '阿里山英迪格兩日慢活體驗',
+        subtitle: '茶香蠟燭・大自然畫廊・龍銀山導覽・手洗愛玉・Hana廚房',
+        members: '峰、JUNG、隊長、Lily',
+        theme_style: 'inalishan',
+        target_url: './alishan-indigo-202701/',
+        status: '籌備中'
+      },
+      {
+        trip_id: 'mianyue-20261204',
+        date_range: '2026/12/04',
+        county_tag: '嘉義・阿里山',
+        title: '眠月線一日單攻離線手冊',
+        subtitle: '單程 9.2K・24座高空鐵橋・石猴車站折返',
+        members: '峰、JUNG、隊長、書、臻、羽',
+        theme_style: 'mianyue-classic',
+        target_url: 'https://lyfcbo.github.io/mianyue-20261204/',
+        status: '已上線'
+      }
+    ];
+
+    let currentCounty = 'ALL';
+    let tripsData = loadCachedTrips();
+
+    function updateNetPill() {
+      const el = document.getElementById('net-pill');
+      el.textContent = navigator.onLine ? '● 連線中' : '✈ 離線快取';
+    }
+    window.addEventListener('online', () => { updateNetPill(); syncTrips(false); });
+    window.addEventListener('offline', updateNetPill);
+    updateNetPill();
+
+    function loadCachedTrips() {
+      try {
+        const raw = localStorage.getItem(TRIPS_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (_) {}
+      return FALLBACK_TRIPS;
+    }
+
+    function parseGvizJson(text) {
+      const m = text.match(/setResponse\(([\s\S]*)\);?\s*$/);
+      if (!m) throw new Error('Invalid gviz');
+      const table = JSON.parse(m[1]).table;
+      const cols = table.cols.map((c) => c.label || c.id);
+      return (table.rows || []).map((r) => {
+        const obj = {};
+        cols.forEach((col, i) => {
+          const cell = r.c && r.c[i];
+          let val = '';
+          if (cell) {
+            val = cell.f !== undefined && cell.f !== null ? cell.f : (cell.v !== undefined && cell.v !== null ? cell.v : '');
+          }
+          obj[col] = String(val).trim();
+        });
+        if (obj.trip_id === 'alishan-indigo-202701' && !obj.date_range) {
+          obj.date_range = '2027/01/19 - 01/20';
+        }
+        return obj;
+      }).filter((row) => row.title);
+    }
+
+    function renderFilters() {
+      const counties = Array.from(new Set(tripsData.map((t) => t.county_tag).filter(Boolean)));
+      const bar = document.getElementById('filter-bar');
+      const pills = [{ key: 'ALL', label: '全部旅程' }, ...counties.map((c) => ({ key: c, label: c }))];
+      bar.innerHTML = pills.map((p) => {
+        const active = currentCounty === p.key;
+        return `
+          <button type="button" onclick="selectCounty('${p.key.replace(/'/g, "\\'")}')"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                    active
+                      ? 'bg-[#1E352F] text-[#F7F5F0] shadow-sm'
+                      : 'bg-white text-stone-700 border border-stone-200 hover:border-[#8C6239]'
+                  }">
+            ${p.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCounty(county) {
+      currentCounty = county;
+      renderFilters();
+      renderTrips();
+    }
+
+    function renderTrips() {
+      const list = currentCounty === 'ALL'
+        ? tripsData
+        : tripsData.filter((t) => t.county_tag === currentCounty);
+
+      const grid = document.getElementById('trips-grid');
+      grid.innerHTML = list.map((t) => {
+        const isIndigo = t.theme_style === 'inalishan';
+        const isExt = /^https?:\/\//.test(t.target_url);
+        const accentBar = isIndigo ? 'bg-[#1E352F]' : 'bg-[#588157]';
+        const badgeCls = t.status === '已上線'
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : 'bg-amber-50 text-[#8C6239] border-amber-200';
+
+        return `
+          <a href="${t.target_url}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ''}
+             class="group block bg-white rounded-2xl border border-stone-200 shadow-sm hover:shadow-md hover:border-[#C5A059] transition overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-1.5 w-full ${accentBar}"></div>
+              <div class="p-5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold tracking-wide text-[#8C6239]">${t.county_tag || '台灣'}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${t.status || '旅程'}</span>
+                </div>
+                <h2 class="font-editorial text-lg font-bold text-[#1E352F] group-hover:text-[#8C6239] transition">${t.title}</h2>
+                <p class="text-xs text-stone-600 leading-relaxed">${t.subtitle}</p>
+              </div>
+            </div>
+            <div class="px-5 py-3 bg-[#F7F5F0]/70 border-t border-stone-200/70 flex items-center justify-between gap-2 text-[11px]">
+              <div class="text-stone-600 truncate">
+                <span class="font-bold text-[#1E352F]">${t.date_range || '待定'}</span>
+                <span class="mx-1">·</span>
+                <span>${t.members}</span>
+              </div>
+              <span class="font-bold text-[#1E352F] shrink-0">${isExt ? '開啟 ↗' : '進入手冊 →'}</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
+    async function syncTrips(manual) {
+      const label = document.getElementById('sync-label');
+      if (manual) label.textContent = '同步中…';
+      if (!navigator.onLine) {
+        if (manual) {
+          label.textContent = '離線快取中';
+          setTimeout(() => { label.textContent = '同步最新行程'; }, 1800);
+        }
+        return;
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=Trips_Index`;
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP');
+        const txt = await res.text();
+        const rows = parseGvizJson(txt);
+        if (rows.length) {
+          tripsData = rows;
+          localStorage.setItem(TRIPS_CACHE_KEY, JSON.stringify(rows));
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const ts = `${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+          localStorage.setItem(TRIPS_SYNC_KEY, ts);
+          document.getElementById('sync-time').textContent = `雲端已同步：${ts}`;
+          renderFilters();
+          renderTrips();
+        }
+        if (manual) {
+          label.textContent = '✓ 已同步';
+          setTimeout(() => { label.textContent = '同步最新行程'; }, 2000);
+        }
+      } catch (_) {
+        clearTimeout(timer);
+        if (manual) {
+          label.textContent = '同步失敗(已用快取)';
+          setTimeout(() => { label.textContent = '同步最新行程'; }, 2000);
+        }
+      }
+    }
+
+    try {
+      const lastTs = localStorage.getItem(TRIPS_SYNC_KEY);
+      if (lastTs) document.getElementById('sync-time').textContent = `雲端快取：${lastTs}`;
+    } catch (_) {}
+
+    renderFilters();
+    renderTrips();
+    syncTrips(false);
+  </script>
+</body>
+</html>

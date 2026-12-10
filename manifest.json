@@ -1,0 +1,19 @@
+{
+  "name": "Travel Hub｜個人與好友旅遊總覽",
+  "short_name": "Travel Hub",
+  "description": "個人與好友旅遊總覽入口與阿里山英迪格兩日慢活體驗離線手冊",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#1E352F",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231E352F'/%3E%3Cpath d='M96 368L208 176l74 116 54-76 80 152H96z' fill='%23F7F5F0'/%3E%3Ccircle cx='356' cy='148' r='34' fill='%23C5A059'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
