@@ -36,6 +36,7 @@
       background-color: #F7F5F0;
       color: #1F2937;
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .font-editorial {
       font-family: "Noto Serif TC", Georgia, serif;
@@ -47,7 +48,24 @@
     .dot-breathe {
       animation: breathe 2.6s ease-in-out infinite;
     }
+    /* Forest Night Dark Mode */
+    html.dark body { background-color: #121E1A !important; color: #F2EFE9 !important; }
+    html.dark header { background-color: rgba(18, 30, 26, 0.94) !important; border-color: #2C423A !important; }
+    html.dark h1, html.dark h2 { color: #F2EFE9 !important; }
+    html.dark #trips-grid a { background-color: #1A2B25 !important; border-color: #2C423A !important; }
+    html.dark #trips-grid a:hover { border-color: #D4B475 !important; }
+    html.dark #trips-grid p { color: #A8B5B0 !important; }
+    html.dark #trips-grid a > div:last-child { background-color: rgba(18, 30, 26, 0.6) !important; border-color: #2C423A !important; }
+    html.dark #trips-grid a > div:last-child span { color: #D4B475 !important; }
+    html.dark #filter-bar button:not(.bg-\[\#1E352F\]) { background-color: #1A2B25 !important; border-color: #2C423A !important; color: #A8B5B0 !important; }
   </style>
+  <script>
+    try {
+      if (localStorage.getItem('travel_hub_dark_mode_v1') === '1') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#C5A059]/30 pb-14">
 
@@ -64,6 +82,11 @@
           <span id="status-dot" class="block w-1.5 h-1.5 rounded-full bg-[#1E352F] dot-breathe"></span>
         </button>
       </div>
+
+      <button type="button" id="theme-toggle-btn" onclick="toggleTheme()"
+              class="px-3 py-1.5 rounded-full bg-white/80 border border-stone-200 text-[#1E352F] text-[11px] font-bold shrink-0 transition active:scale-95">
+        <span id="theme-toggle-label">🌙 夜覽</span>
+      </button>
 
       <!-- Subtle Tooltip on Hover/Click -->
       <div id="sync-tooltip" class="hidden absolute right-4 top-12 z-40 px-3 py-1.5 rounded-xl bg-[#1E352F] text-[#F7F5F0] text-[11px] font-medium shadow-lg">
@@ -285,6 +308,24 @@
         updateStatusDot(false);
       }
     }
+
+    function syncThemeBtn() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btn = document.getElementById('theme-toggle-btn');
+      const lbl = document.getElementById('theme-toggle-label');
+      if (lbl) lbl.textContent = isDark ? '☀️ 日間' : '🌙 夜覽';
+      if (btn) {
+        btn.className = isDark
+          ? 'px-3 py-1.5 rounded-full bg-[#1A2B25] border border-[#2C423A] text-[#D4B475] text-[11px] font-bold shrink-0 transition active:scale-95'
+          : 'px-3 py-1.5 rounded-full bg-white/80 border border-stone-200 text-[#1E352F] text-[11px] font-bold shrink-0 transition active:scale-95';
+      }
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('travel_hub_dark_mode_v1', isDark ? '1' : '0'); } catch (_) {}
+      syncThemeBtn();
+    }
+    syncThemeBtn();
 
     updateStatusDot(navigator.onLine);
     renderFilters();

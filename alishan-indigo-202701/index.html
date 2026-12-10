@@ -80,7 +80,39 @@
       text-decoration: line-through;
       opacity: 0.55;
     }
+    /* Forest Night Dark Mode */
+    html.dark body { background-color: #121E1A !important; color: #F2EFE9 !important; }
+    html.dark header { background-color: #0D1714 !important; border-bottom: 1px solid #2C423A; }
+    html.dark .bottom-dock { background-color: rgba(26, 43, 37, 0.96) !important; border-color: #2C423A !important; }
+    html.dark .bottom-dock button { color: #F2EFE9 !important; }
+    html.dark .bottom-dock button:hover { background-color: #2C423A !important; }
+    html.dark main section.bg-white,
+    html.dark #timeline-stage button.bg-white,
+    html.dark #sheet-body .bg-white,
+    html.dark #sheet-body details.bg-white,
+    html.dark #qr-dialog > div { background-color: #1A2B25 !important; border-color: #2C423A !important; color: #F2EFE9 !important; }
+    html.dark #sheet-dialog > div { background-color: #121E1A !important; border-color: #2C423A !important; }
+    html.dark #sheet-header { background-color: #1A2B25 !important; border-color: #2C423A !important; }
+    html.dark #sheet-title, html.dark #qr-dialog-title,
+    html.dark #timeline-stage h3, html.dark #sheet-body h4, html.dark #sheet-body strong,
+    html.dark #day-route-strip .text-\[\#1E352F\] { color: #F2EFE9 !important; }
+    html.dark .text-stone-500, html.dark .text-stone-600, html.dark .text-stone-700, html.dark .text-stone-800 { color: #A8B5B0 !important; }
+    html.dark .text-\[\#8C6239\], html.dark .text-\[\#C5A059\] { color: #D4B475 !important; }
+    html.dark .bg-\[\#F7F5F0\], html.dark #hourly-pills > div, html.dark #day-route-strip, html.dark #sun-times {
+      background-color: #121E1A !important; border-color: #2C423A !important; color: #F2EFE9 !important;
+    }
+    html.dark .bg-stone-200\/70 { background-color: #1A2B25 !important; }
+    html.dark #btn-day-1:not(.bg-\[\#1E352F\]), html.dark #btn-day-2:not(.bg-\[\#1E352F\]) { color: #A8B5B0 !important; }
+    html.dark #btn-day-1.bg-\[\#1E352F\], html.dark #btn-day-2.bg-\[\#1E352F\] { background-color: #2C423A !important; color: #D4B475 !important; }
+    html.dark #hourly-svg { background-color: transparent; }
   </style>
+  <script>
+    try {
+      if (localStorage.getItem('travel_hub_dark_mode_v1') === '1') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body class="antialiased selection:bg-[#C5A059]/30">
 
@@ -89,7 +121,7 @@
     <div class="max-w-2xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2 relative">
       <div class="flex items-center gap-2 min-w-0">
         <a href="../" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0 transition">
-          ← 返回旅遊總覽
+          ← 返回
         </a>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -103,10 +135,16 @@
         </div>
       </div>
 
-      <button type="button" id="copy-line-btn"
-              class="px-3 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold shrink-0">
-        <span id="copy-line-label">📋 複製提醒</span>
-      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="theme-toggle-btn"
+                class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-[11px] font-bold">
+          <span id="theme-toggle-label">🌙 夜覽</span>
+        </button>
+        <button type="button" id="copy-line-btn"
+                class="px-2.5 py-1.5 rounded-full bg-[#C5A059] text-[#1E352F] hover:opacity-90 active:scale-95 transition text-[11px] font-bold">
+          <span id="copy-line-label">📋 複製提醒</span>
+        </button>
+      </div>
 
       <div id="sync-tooltip" class="hidden absolute left-24 top-12 z-40 px-3 py-1.5 rounded-xl bg-[#111f1b] text-[#F7F5F0] text-[11px] font-medium shadow-lg border border-white/10">
         離線快取已就緒
@@ -1035,18 +1073,22 @@
         const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
         const area = `${coords[0].x.toFixed(1)},${H - padBot} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${H - padBot}`;
 
+        const isDark = document.documentElement.classList.contains('dark');
+        const lineColor = isDark ? '#D4B475' : '#1E352F';
+        const textColor = isDark ? '#F2EFE9' : '#1E352F';
+
         svg.innerHTML = `
           <defs>
             <linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#C5A059" stop-opacity="0.35"/>
-              <stop offset="100%" stop-color="#C5A059" stop-opacity="0.02"/>
+              <stop offset="0%" stop-color="${isDark ? '#D4B475' : '#C5A059'}" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="${isDark ? '#D4B475' : '#C5A059'}" stop-opacity="0.02"/>
             </linearGradient>
           </defs>
           <polygon points="${area}" fill="url(#tempGrad)" />
-          <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="${poly}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
           ${coords.map((c) => `
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
-            <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="11" font-weight="bold">${Math.round(c.temp)}°</text>
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="#D4B475" stroke="${lineColor}" stroke-width="1.5" />
+            <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="bold">${Math.round(c.temp)}°</text>
           `).join('')}
         `;
 
@@ -1088,7 +1130,7 @@
             <div class="text-[10px] font-bold text-[#8C6239] tracking-wide">DAY 1 核心動線｜阿里山英迪格酒店</div>
             <div class="text-xs font-bold text-[#1E352F] mt-0.5 leading-relaxed">11:15 寄行李 → 11:30 茶香蠟燭 → 午後自由選 → 16:00 大自然畫廊</div>
           </div>
-          <div class="flex gap-2">${dualMapButtonsHtml('嘉義縣番路鄉公田村龍頭20號', true)}</div>
+          <div class="flex gap-2">${dualMapButtonsHtml('嘉義縣番路鄉公田村龍頭20號（阿里山英迪格酒店）', true)}</div>
         `;
       } else {
         el.innerHTML = `
@@ -1287,11 +1329,19 @@
       `;
     }
 
+    function resolveMapQuery(item) {
+      const t = item.title || '';
+      if (t.includes('台南仁德交流道出發')) return '嘉義縣番路鄉公田村龍頭20號（阿里山英迪格酒店）';
+      if (t.includes('下山賦歸路線')) return '台南仁德家樂福（台南市仁德區中山路711號）';
+      return item.map_query || '';
+    }
+
     function openActivityDetail(idx) {
       const rows = (db.Alishan_202701 || []).filter((r) => (r.day || '').startsWith(currentDay));
       const item = rows[idx];
       if (!item) return;
 
+      const effectiveMapQuery = resolveMapQuery(item);
       const isCakeBundle = (item.title || '').includes('買蛋糕') || (item.category || '').includes('慶生順路採買');
       const matchedShop = DESSERT_SHOPS.find((s) =>
         (s.name.includes('璟隆') && (item.title || '').includes('璟隆')) ||
@@ -1317,6 +1367,14 @@
         `;
       }
 
+      const linkBtns = [];
+      if (item.official_url) {
+        linkBtns.push(`<a href="${item.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#1E352F] text-[#1E352F] font-bold">官網 ↗</a>`);
+      }
+      if (item.review_url) {
+        linkBtns.push(`<a href="${item.review_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#8C6239] text-white font-bold">📖 開箱食記 ↗</a>`);
+      }
+
       openSheet(item.title, `
         <div class="space-y-3 text-xs">
           <div class="flex flex-wrap gap-1.5">
@@ -1332,9 +1390,8 @@
           </div>
           ${extraHtml}
           <div class="space-y-2">
-            ${item.map_query ? `<div class="grid grid-cols-2 gap-2">${dualMapButtonsHtml(item.map_query, false)}</div>` : ''}
-            ${item.official_url ? `<a href="${item.official_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#1E352F] text-[#1E352F] font-bold">🔗 官方網站 / 預約系統 ↗</a>` : ''}
-            ${item.review_url ? `<a href="${item.review_url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white border border-[#8C6239] text-[#8C6239] font-bold">📖 實訪開箱圖文參考 ↗</a>` : ''}
+            ${effectiveMapQuery ? `<div class="grid grid-cols-2 gap-2">${dualMapButtonsHtml(effectiveMapQuery, false)}</div>` : ''}
+            ${linkBtns.length ? `<div class="grid ${linkBtns.length === 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">${linkBtns.join('')}</div>` : ''}
           </div>
         </div>
       `);
@@ -1354,14 +1411,18 @@
           return { x, y, e, name: s.waypoint_name };
         });
         const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const isDark = document.documentElement.classList.contains('dark');
+        const elevLine = isDark ? '#D4B475' : '#1E352F';
+        const elevText = isDark ? '#F2EFE9' : '#1E352F';
+        const elevSub = isDark ? '#A8B5B0' : '#57534E';
         const svgHtml = `
           <div class="bg-white rounded-2xl border border-stone-200 p-3">
             <svg viewBox="0 0 360 140" class="w-full h-auto">
-              <polyline points="${poly}" fill="none" stroke="#1E352F" stroke-width="2.5" stroke-linejoin="round" />
+              <polyline points="${poly}" fill="none" stroke="${elevLine}" stroke-width="2.5" stroke-linejoin="round" />
               ${pts.map((p, i) => `
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#C5A059" stroke="#1E352F" stroke-width="1.5" />
-                <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#1E352F" font-size="8.5" font-weight="bold">${p.e}m</text>
-                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#57534E" font-size="8">${i + 1}</text>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#D4B475" stroke="${elevLine}" stroke-width="1.5" />
+                <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="${elevText}" font-size="8.5" font-weight="bold">${p.e}m</text>
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${elevSub}" font-size="8">${i + 1}</text>
               `).join('')}
             </svg>
           </div>
@@ -1595,6 +1656,19 @@
       }
     });
 
+    function syncThemeBtn() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const lbl = document.getElementById('theme-toggle-label');
+      if (lbl) lbl.textContent = isDark ? '☀️ 日間' : '🌙 夜覽';
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('travel_hub_dark_mode_v1', isDark ? '1' : '0'); } catch (_) {}
+      syncThemeBtn();
+      renderHourlyWeatherForCurrentDay();
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
     document.getElementById('status-dot-btn').addEventListener('click', toggleSyncTip);
     document.getElementById('copy-line-btn').addEventListener('click', copyLineReminder);
     document.getElementById('sheet-close-btn').addEventListener('click', closeSheet);
@@ -1612,6 +1686,7 @@
     window.addEventListener('offline', () => updateStatusDot(false));
 
     // Initial Safe Render
+    try { syncThemeBtn(); } catch (_) {}
     try { updateStatusDot(navigator.onLine); } catch (_) {}
     try { renderDayRouteStrip(); } catch (_) {}
     try { renderTimeline(); } catch (_) {}
